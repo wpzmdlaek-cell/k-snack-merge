@@ -13,12 +13,12 @@
 <meta property="og:title" content="야식 대통합! K-간식 합치기">
 <meta property="og:description" content="별사탕부터 황금 왕통닭까지, 같은 간식을 합쳐 키우는 물리 퍼즐.">
 <meta property="og:type" content="website">
-<script>window.KSNACK_BUILD = 'v5';</script>
-<link rel="manifest" href="manifest.json?v=5">
+<script>window.KSNACK_BUILD = 'v6';</script>
+<link rel="manifest" href="manifest.json?v=6">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="style.css?v=6">
 <style>
 /* 캄시된 구버전 style.css 가 남아 있어도 배틀 바가 세로로 깨지지 않도록 하는 필수 스타일 */
 .battle-bar { display:-webkit-box; display:-ms-flexbox; display:flex; -webkit-box-align:center; -ms-flex-align:center; align-items:center; -webkit-box-pack:justify; -ms-flex-pack:justify; justify-content:space-between; gap:6px; height:42px; padding:0 8px; border-radius:13px; background:linear-gradient(180deg,#4A2C17,#35200F); border:1.5px solid #6B4322; box-sizing:border-box; width:100%; }
@@ -146,7 +146,10 @@
 
         <!-- 실시간 순위 등록 -->
         <div class="rank-entry" id="rankEntry">
-          <div class="rank-entry__row">
+          <div class="rank-auto hidden" id="rankAuto" role="status" aria-live="polite">
+            <span class="rank-auto__text" id="rankAutoText">⏳ 순위표에 자동 등록하는 중…</span>
+          </div>
+          <div class="rank-entry__row" id="rankEntryRow">
             <input class="rank-entry__input" id="nickInput" type="text" maxlength="10" autocomplete="nickname" enterkeyhint="done" placeholder="닉네임" aria-label="순위표에 표시할 닉네임">
             <button class="btn btn--rank" id="btnRankSubmit" type="button">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.6 4h8.8v4.6a4.4 4.4 0 0 1-8.8 0z" fill="#FFD86B"/><path d="M7.6 5.4H5.2a2.6 2.6 0 0 0 2.6 3.9M16.4 5.4h2.4a2.6 2.6 0 0 1-2.6 3.9" fill="none" stroke="#B5761B" stroke-width="1.7"/><path d="M12 12.9v3M8.5 19.6h7M10.3 19.6v-2.5h3.4v2.5" fill="none" stroke="#B5761B" stroke-width="1.8" stroke-linejoin="round"/></svg>
@@ -295,6 +298,7 @@
             <i id="brOppScore">0</i>
           </div>
         </div>
+        <p class="battle-rank-note hidden" id="battleRankNote" role="status" aria-live="polite"></p>
         <div class="battle-result__btns">
           <button class="btn btn--ghost" id="btnBattleCard" type="button">결과 카드 저장</button>
         </div>
@@ -336,16 +340,16 @@
   </footer>
 </div>
 
-<script src="matter.min.js?v=5"></script>
-<script src="art.js?v=5"></script>
-<script src="audio.js?v=5"></script>
-<script src="rank.js?v=5"></script>
-<script src="battle.js?v=5"></script>
-<script src="game.js?v=5"></script>
+<script src="matter.min.js?v=6"></script>
+<script src="art.js?v=6"></script>
+<script src="audio.js?v=6"></script>
+<script src="rank.js?v=6"></script>
+<script src="battle.js?v=6"></script>
+<script src="game.js?v=6"></script>
 <script>
 /* 버전 확인: HTML 은 새 파일인데 예전 JS/CSS 가 캐시에서 섞여 들어온 경우를 잡아낸다. */
 (function () {
-  var BUILD = 'v5';
+  var BUILD = 'v6';
   function mismatch() {
     return window.KSNACK_GAME_BUILD !== BUILD ||
            window.KSNACK_BATTLE_BUILD !== BUILD ||

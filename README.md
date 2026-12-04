@@ -42,7 +42,7 @@ css/style.css       UI 스타일 (포장마차 크림+오렌지 톤)
 js/art.js           간식 11종 벡터 아트 + 스프라이트 캐시
 js/audio.js         Web Audio 효과음 합성
 js/game.js          물리·합체·점수·아이템·결과 카드·광고 슬롯
-js/rank.js          실시간 순위표(랭킹 보드) — 순위 등록·TOP 20·오프라인 폴백
+js/rank.js          실시간 순위표(랭킹 보드) — 자동/수동 순위 등록·TOP 20·오프라인 폴백
 vendor/matter.min.js
 icons/              PWA 아이콘 (192/512/maskable/apple-touch)
 fonts/              Jua 웹폰트 서브셋
@@ -52,11 +52,25 @@ fonts/              Jua 웹폰트 서브셋
 
 첫 화면의 `내 닉네임` 칸에 넣은 값은 `localStorage`의 `ksnack.nick`에 저장되고,
 **순위 등록**과 **1:1 배틀** 닉네임 칸에 자동으로 채워집니다. 비워 두고 바로 시작해도 혼자 플레이는 됩니다.
+닉네임이 정해져 있으면 게임이 끝났을 때 **순위 등록 버튼을 누르지 않아도 자동으로 순위표에 올라갑니다**(아래 참고).
 
 ## 실시간 순위표 (js/rank.js)
 
 게임 오버 화면에서 닉네임을 넣고 **순위 등록**을 누르면, 상단 `순위` 버튼의 실시간 TOP 20에 바로 올라갑니다.
 서버가 없는 GitHub Pages에서도 동작하도록 무가입 공용 JSON 스토리지 **jsonstorage.com**을 씁니다.
+
+### 자동 등록 (버튼 없이)
+
+- 첫 화면(또는 이전 판)에 저장된 닉네임이 2~10자·비속어 필터를 통과하고 점수가 0보다 크면,
+  게임 오버가 되는 순간 백그라운드에서 `submit()` 이 그대로 돌아 **아무 버튼도 누르지 않아도** 등록됩니다.
+  모달에는 진행 상황 배지가 뜹니다(`js/rank.js` `onGameOver` → `autoSubmit` → `autoMessage`).
+  - 성공: `🏆 실시간 순위 N위에 자동 등록됐어요!`
+  - 이미 더 높은 내 기록이 있는 경우: `📌 내 최고 기록(M점)이 순위표에 유지 중이에요`
+  - 오프라인/서버 오류: `📴 오프라인 · 이 기기에만 저장됐어요` (이때는 입력창·버튼을 되살려 다시 시도할 수 있음)
+- 닉네임이 비었거나 올릴 수 없는 값일 때만 기존처럼 `닉네임 입력 + 🏆 순위 등록` UI 가 나옵니다.
+- 1:1 배틀이 끝나도 내 최종 점수(> 0)가 유효한 닉네임과 함께 **조용히 자동 등록**되고,
+  결과 모달의 점수 아래에 같은 문구의 작은 배지가 붙습니다(`battle.js` `autoRank`, `#battleRankNote`).
+  배지는 결과 모달의 승패·카드 저장·재대결 버튼 동작에는 관여하지 않습니다.
 
 ```js
 // js/rank.js 상단
@@ -105,8 +119,8 @@ var API = {
 네이버 인앱 브라우저처럼 캐시가 오래 남는 환경에서는 HTML 만 새로 받고 `style.css`/`game.js` 는
 예전 파일이 남아 화면이 깨질 수 있다. 그래서 세 곳을 같은 버전 번호로 맞춘다.
 
-1. `index.html` 의 링크·스크립트 쿼리스트링 (`style.css?v=5`, `game.js?v=5` …) 과 `window.KSNACK_BUILD`
-2. `sw.js` 의 `CACHE = 'ksnack-v5'`, `ASSETS` 의 `?v=5`, 등록 시 `sw.js?v=5`
+1. `index.html` 의 링크·스크립트 쿼리스트링 (`style.css?v=6`, `game.js?v=6` …) 과 `window.KSNACK_BUILD`
+2. `sw.js` 의 `CACHE = 'ksnack-v6'`, `ASSETS` 의 `?v=6`, 등록 시 `sw.js?v=6`
 3. `js/game.js`·`js/battle.js` 의 `KSNACK_GAME_BUILD` / `KSNACK_BATTLE_BUILD`
 
 버전이 어긋나면 페이지가 스스로 감지해 "새 버전이 준비됐어요 → 새로고침" 배너를 띄우고,
@@ -149,10 +163,18 @@ var AD_CONFIG = {
 `tools/test_rank.py`가 두 개의 독립 브라우저 컨텍스트로 교차 검증합니다.
 (컨텍스트 A에서 게임 오버 → 닉네임 등록, 컨텍스트 B에서 순위표 조회)
 
+`tools/test_auto_rank.py`는 **자동 등록**을 검증합니다: 첫 화면 닉네임 → 게임 오버 → 버튼 없이 자동 등록,
+독립 컨텍스트에서 조회, 닉네임 없이 시작하면 수동 UI, 더 낮은 점수면 '최고 기록 유지' 안내, 오프라인 폴백.
+테스트가 만든 기록은 끝나면서 그 닉네임만 골라 보드에서 지웁니다(`--keep` 을 붙이면 남겨 둠).
+
 ```bash
 python3 tools/make_flat.py                # 평탄 배포본 생성
 python3 tools/test_rank.py local 테스터 3450 8   # 로컬 검증
 python3 tools/test_rank.py live  테스터 3450 8   # 라이브 검증
+python3 tools/test_auto_rank.py local 자동등록왕 2468 6   # 자동 등록 로컬 검증
+python3 tools/test_auto_rank.py live  자동등록왕 2468 6   # 자동 등록 라이브 검증
+python3 tools/test_battle_live.py local   # 1:1 배틀 + 배틀 자동 등록(로컬), 결과 배지 확인
+python3 tools/test_battle_live.py live    # 1:1 배틀 + 배틀 자동 등록(라이브)
 ```
 
 ## 로컬 실행

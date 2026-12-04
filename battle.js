@@ -210,6 +210,7 @@
     el.rematch = $('btnBattleRematch');
     el.exit = $('btnBattleExit');
     el.card = $('btnBattleCard');
+    el.rankNote = $('battleRankNote');
   }
 
   function hint(node, msg, kind) {
@@ -1024,6 +1025,7 @@
     hideBar();
     if (el.waitMsg) el.waitMsg.classList.add('hidden');
     showResultScreen();
+    autoRank(S.result);
 
     if (global.SFX) {
       if (!draw && myWin && global.SFX.record) global.SFX.record();
@@ -1031,9 +1033,39 @@
     }
   }
 
+  var rankNoteSeq = 0;
+
+  /* 배틀이 끝나면 내 최종 점수를 실시간 순위표에 조용히 자동 등록한다 */
+  function autoRank(r) {
+    var note = el.rankNote;
+    var api = global.KSnackRank;
+    if (!note || !api || !api.autoSubmit) return;
+    var myScore = num(r && r.myScore);
+    if (!(myScore > 0)) return;
+    var nick = cleanNick(r && r.myName);
+    if (!nick) return;
+    if (api.validateNick && api.validateNick(nick)) return;
+
+    var seq = ++rankNoteSeq;
+    note.className = 'battle-rank-note is-busy';
+    note.textContent = '⏳ 순위표에 자동 등록하는 중…';
+
+    api.autoSubmit(nick, myScore, num(r && r.myTier)).then(function (res) {
+      if (seq !== rankNoteSeq) return;
+      var m = api.autoMessage ? api.autoMessage(res, myScore) : null;
+      if (!m) { note.classList.add('hidden'); return; }
+      note.textContent = m.text;
+      note.className = 'battle-rank-note is-' + m.kind;
+    }, function () {
+      if (seq !== rankNoteSeq) return;
+      note.classList.add('hidden');
+    });
+  }
+
   function showResultScreen() {
     if (!S || !S.result) return;
     var r = S.result;
+    if (el.rankNote) { el.rankNote.classList.add('hidden'); el.rankNote.textContent = ''; el.rankNote.className = 'battle-rank-note hidden'; }
     closePanel();
     if (el.ribbon) {
       el.ribbon.textContent = r.draw ? '🤝 무승부' : (r.myWin ? '🎉 승리!' : '😅 패배…');
@@ -1387,7 +1419,7 @@
     }
   }
 
-  global.KSNACK_BATTLE_BUILD = 'v5';
+  global.KSNACK_BATTLE_BUILD = 'v6';
 
   var api = {
     open: openPanel,

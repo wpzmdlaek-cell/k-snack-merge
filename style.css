@@ -691,8 +691,49 @@ body.is-danger .warn-badge {
 .rank-btn:active { transform: translateY(2px); box-shadow: none; }
 .rank-btn .ico { width: 16px; height: 16px; display: block; color: #E09A1A; }
 
-/* 게임 오버 - 순위 등록 */
+/* 게임 오버 - 자동 순위 등록 배지 */
+.rank-auto {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 40px;
+  padding: 8px 10px;
+  border-radius: 13px;
+  border: 1.5px dashed #FFCE8A;
+  background: linear-gradient(180deg, #FFF6E4, #FFEACB);
+  font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: -.2px;
+  color: #A0610A;
+  text-align: center;
+  word-break: keep-all;
+  box-sizing: border-box;
+}
+.rank-auto.hidden { display: none; }
+.rank-auto__text { min-width: 0; }
+.rank-auto.is-busy { border-style: solid; border-color: #FFD79B; background: linear-gradient(180deg, #FFFBEF, #FFF1D8); color: #B4884A; }
+.rank-auto.is-busy .rank-auto__text { animation: rankAutoPulse 1.1s ease-in-out infinite; }
+.rank-auto.is-done {
+  border-style: solid;
+  border-color: #F5C144;
+  background: linear-gradient(180deg, #FFF4C9, #FFE18F);
+  color: #7A4A00;
+  box-shadow: 0 2px 0 #E2B03C;
+}
+.rank-auto.is-keep {
+  border-style: solid;
+  border-color: #FFD79B;
+  background: linear-gradient(180deg, #FFF8EC, #FFEDD2);
+  color: #8A5A22;
+}
+.rank-auto.is-off { border-style: solid; border-color: #E3D4C4; background: #FBF5ED; color: #8B7763; }
+@keyframes rankAutoPulse { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
+
 .rank-entry { margin: 0 0 10px; }
+.rank-entry__row.hidden { display: none; }
 .rank-entry__row { display: flex; gap: 6px; }
 .rank-entry__input {
   flex: 1 1 auto;
@@ -1313,6 +1354,27 @@ body.is-danger .warn-badge {
 }
 .brs--opp i { color: #B07A3E; }
 .brs__vs { font-size: 12px; color: #C4A689; flex: none; }
+/* 1:1 배틀 결과 - 자동 순위 등록 안내 */
+.battle-rank-note {
+  margin: -6px 0 12px;
+  padding: 7px 9px;
+  border-radius: 12px;
+  border: 1.5px solid #FFE0BB;
+  background: linear-gradient(180deg, #FFF8EC, #FFEED6);
+  font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: -.2px;
+  color: #A0610A;
+  text-align: center;
+  word-break: keep-all;
+}
+.battle-rank-note.hidden { display: none; }
+.battle-rank-note.is-busy { color: #B4884A; background: #FFFBEF; border-color: #FFD79B; }
+.battle-rank-note.is-done { border-color: #F5C144; background: linear-gradient(180deg, #FFF4C9, #FFE18F); color: #7A4A00; }
+.battle-rank-note.is-keep { color: #8A5A22; }
+.battle-rank-note.is-off { color: #8B7763; background: #FBF5ED; border-color: #E3D4C4; }
 .battle-result__btns { display: flex; gap: 6px; margin-bottom: 8px; }
 .battle-result__btns .btn { flex: 1 1 0; }
 .battle-result .btn--primary { height: 48px; font-size: 18px; margin-top: 2px; }

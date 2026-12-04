@@ -266,6 +266,7 @@
               rank: idx + 1,
               total: after.length,
               improved: merged.improved,
+              best: merged.best,
               list: after,
               entry: after[idx]
             };
@@ -295,6 +296,7 @@
   var el = {};
   var lastScore = 0, lastTier = 0, regDone = false, lastNick = '';
   var pollTimer = null, lastSyncAt = 0, busy = false;
+  var autoSeq = 0, autoRegDone = false;
 
   function ready() {
     el.screen = $('rankScreen');
@@ -306,6 +308,9 @@
     el.input = $('nickInput');
     el.submit = $('btnRankSubmit');
     el.hint = $('rankHint');
+    el.row = $('rankEntryRow');
+    el.auto = $('rankAuto');
+    el.autoText = $('rankAutoText');
 
     if (!el.screen) return;
 
@@ -353,26 +358,126 @@
     el.submit.querySelector('.btn-rank__label').textContent = on ? '등록 중…' : '순위 등록';
   }
 
+  /* ---------- 자동 등록 배지 ---------- */
+  function showAutoBadge(kind, text) {
+    if (!el.auto) return;
+    el.auto.classList.remove('hidden');
+    el.auto.classList.remove('is-busy', 'is-done', 'is-keep', 'is-off');
+    if (kind) el.auto.classList.add('is-' + kind);
+    if (el.autoText) el.autoText.textContent = text || '';
+  }
+
+  function hideAutoBadge() {
+    if (el.auto) el.auto.classList.add('hidden');
+  }
+
+  /** 자동 등록 결과 → 모달 배지 문구 */
+  function autoMessage(res, score) {
+    if (res && res.ok) {
+      if (res.improved) {
+        return { kind: 'done', text: '🏆 실시간 순위 ' + res.rank + '위에 자동 등록됐어요!' };
+      }
+      var best = Math.round(Number(res.best && res.best.s != null ? res.best.s : score)) || 0;
+      return { kind: 'keep', text: '📌 내 최고 기록(' + fmtScore(best) + '점)이 순위표에 유지 중이에요' };
+    }
+    var status = res && res.status;
+    if (status === 0 || (res && res.reason === 'offline')) {
+      return { kind: 'off', text: '📴 오프라인 · 이 기기에만 저장됐어요' };
+    }
+    if (status === 404 || (res && res.reason === 'expired')) {
+      return { kind: 'off', text: '📴 순위표가 초기화됐어요 · 이 기기에만 저장했어요' };
+    }
+    return { kind: 'off', text: '📴 순위표에 올리지 못했어요 · 이 기기에 저장했어요' };
+  }
+
+  /**
+   * 닉네임이 유효하면 버튼 없이 서버에 등록한다.
+   * resolve: { ok:true, rank, total, improved, best, entry } | { ok:false, reason, status }
+   */
+  function autoSubmit(nick, score, tier) {
+    var clean = cleanNick(nick);
+    if (validateNick(clean)) return Promise.resolve({ ok: false, reason: 'nick', status: -1 });
+    var s = Math.round(Number(score));
+    if (!isFinite(s) || s <= 0) return Promise.resolve({ ok: false, reason: 'score', status: -1 });
+
+    return submit(clean, s, tier).then(function (res) {
+      lastNick = clean;
+      lsSet(LS.nick, clean);
+      return {
+        ok: true,
+        rank: res.rank,
+        total: res.total,
+        improved: res.improved,
+        best: res.best,
+        entry: res.entry
+      };
+    }, function (e) {
+      var status = e && typeof e.status === 'number' ? e.status : -1;
+      return {
+        ok: false,
+        reason: status === 0 ? 'offline' : (status === 404 ? 'expired' : 'error'),
+        status: status
+      };
+    });
+  }
+
   /* ---------- 게임 오버 시 호출 ---------- */
   function onGameOver(score, tier) {
     lastScore = score;
     lastTier = tier;
     regDone = false;
+    autoRegDone = false;
     if (!el.input || !el.submit) return;
 
-    var saved = lsGet(LS.nick, '');
+    var saved = cleanNick(lsGet(LS.nick, ''));
+    var savedErr = validateNick(saved);
     el.input.value = saved || '';
     el.input.disabled = false;
     el.submit.disabled = false;
     el.submit.classList.remove('is-ok');
+    el.submit.querySelector('.btn-rank__label').textContent = '순위 등록';
 
     if (score <= 0) {
+      hideAutoBadge();
       el.submit.disabled = true;
       setHint('0점은 순위에 올릴 수 없어요. 한 판 더 도전해 보세요!');
-    } else if (saved) {
-      setHint('"' + saved + '" 닉네임으로 바로 등록할 수 있어요');
-    } else {
+      return;
+    }
+
+    // 저장된 닉네임이 유효하면 → 버튼 없이 자동 등록
+    if (!savedErr) {
+      var seq = ++autoSeq;
+      autoRegDone = true;
+      regDone = true;
+      if (el.row) el.row.classList.add('hidden');
+      setHint('', '');
+      showAutoBadge('busy', '⏳ 순위표에 자동 등록하는 중…');
+
+      autoSubmit(saved, score, tier).then(function (res) {
+        if (seq !== autoSeq) return;
+        var m = autoMessage(res, score);
+        showAutoBadge(m.kind, m.text);
+        if (res.ok) {
+          lastNick = saved;
+          if (window.SFX && window.SFX.record) window.SFX.record();
+          return;
+        }
+        // 실패하면 다시 시도할 수 있게 기존 등록 UI 를 되살린다
+        regDone = false;
+        if (el.row) el.row.classList.remove('hidden');
+        el.input.value = saved;
+        setHint(res.reason === 'offline' ? '연결되면 순위 등록을 다시 눌러 주세요' : '잠시 후 순위 등록을 다시 눌러 주세요');
+      });
+      return;
+    }
+
+    // 닉네임이 비었거나 올릴 수 없는 값일 때만 기존 수동 등록 UI
+    hideAutoBadge();
+    if (el.row) el.row.classList.remove('hidden');
+    if (!saved) {
       setHint('닉네임을 정하면 실시간 순위표에 올라가요');
+    } else {
+      setHint(savedErr, 'error');
     }
   }
 
@@ -573,6 +678,8 @@
     close: close,
     isOpen: isOpen,
     onGameOver: onGameOver,
+    autoSubmit: autoSubmit,
+    autoMessage: autoMessage,
     validateNick: validateNick,
     cleanNick: cleanNick,
     refresh: refresh,
