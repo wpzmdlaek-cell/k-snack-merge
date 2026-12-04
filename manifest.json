@@ -1,0 +1,20 @@
+{
+  "name": "야식 대통합! K-간식 합치기",
+  "short_name": "K-간식 합치기",
+  "description": "별사탕부터 황금 왕통닭까지! K-간식을 떨어뜨려 합치는 손맛 좋은 물리 퍼즐 게임.",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "fullscreen", "browser"],
+  "orientation": "portrait",
+  "background_color": "#FFF6E7",
+  "theme_color": "#FF8A3D",
+  "categories": ["games", "entertainment"],
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

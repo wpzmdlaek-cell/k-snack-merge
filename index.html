@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>야식 대통합! K-간식 합치기</title>
+<meta name="description" content="별사탕부터 황금 왕통닭까지! K-간식을 떨어뜨려 합치는 손맛 좋은 물리 퍼즐 게임. 설치 없이 바로 즐기세요.">
+<meta name="theme-color" content="#FF8A3D">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="K-간식 합치기">
+<meta property="og:title" content="야식 대통합! K-간식 합치기">
+<meta property="og:description" content="별사탕부터 황금 왕통닭까지, 같은 간식을 합쳐 키우는 물리 퍼즐.">
+<meta property="og:type" content="website">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app" id="app">
+
+  <header class="topbar">
+    <div class="topbar__row">
+      <div class="brand">
+        <span class="brand__title">야식 대통합!</span>
+        <span class="brand__sub">K-간식 합치기</span>
+      </div>
+      <div class="topbar__actions">
+        <button class="icon-btn" id="btnSound" type="button" aria-label="소리 끄기" title="소리">
+          <svg class="ico ico--on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.2L12 5.4v13.2L7.2 14.5H4z" fill="currentColor"/><path d="M15.2 8.6a5 5 0 0 1 0 6.8M17.8 6a8.4 8.4 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+          <svg class="ico ico--off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.2L12 5.4v13.2L7.2 14.5H4z" fill="currentColor"/><path d="M15.5 9.5l5 5m0-5l-5 5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+        </button>
+        <button class="icon-btn" id="btnDex" type="button" aria-label="간식 도감" title="도감">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h6a2 2 0 0 1 2 2V20a2.6 2.6 0 0 0-2.2-1.4H5z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M19 4.5h-4.5A2.5 2.5 0 0 0 13 7.4V20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg>
+        </button>
+        <button class="icon-btn" id="btnRestart" type="button" aria-label="다시 시작" title="다시 시작">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.2 12a7.2 7.2 0 1 1-2.4-5.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M19.4 3.8v4.6h-4.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="hud">
+      <div class="hud__cell">
+        <span class="hud__label">점수</span>
+        <b class="hud__value" id="score">0</b>
+      </div>
+      <div class="hud__cell">
+        <span class="hud__label">최고</span>
+        <b class="hud__value hud__value--best" id="best">0</b>
+      </div>
+      <div class="hud__next">
+        <span class="hud__label">다음</span>
+        <canvas id="nextArt" width="44" height="44" aria-hidden="true"></canvas>
+        <b class="hud__nextname" id="nextName">별사탕</b>
+      </div>
+    </div>
+  </header>
+
+  <main class="stage" id="stage">
+    <canvas id="game" aria-label="K-간식 합치기 게임 화면"></canvas>
+    <div class="warn-badge" id="warnBadge">위험! 통이 넘치려 해요</div>
+
+    <!-- 시작 화면 -->
+    <section class="screen screen--start" id="startScreen">
+      <div class="start-card">
+        <p class="eyebrow">포장마차에서 시작하는 야식 퍼즐</p>
+        <h1 class="title">야식 대통합!</h1>
+        <p class="subtitle">K-간식 합치기</p>
+        <div class="start-art"><canvas id="startArt" width="220" height="200" aria-hidden="true"></canvas></div>
+        <ul class="howto">
+          <li><span class="howto__dot">1</span>같은 간식을 떨어뜨려 합치세요</li>
+          <li><span class="howto__dot">2</span>별사탕 → 황금 왕통닭, 11단계 진화</li>
+          <li><span class="howto__dot">3</span>위험선을 넘치면 영업 종료!</li>
+        </ul>
+        <button class="btn btn--primary btn--start" id="btnStart" type="button">시작하기</button>
+        <p class="start-best">내 최고 기록 <b id="startBest">0</b>점</p>
+      </div>
+    </section>
+
+    <!-- 게임 오버 -->
+    <section class="screen screen--over hidden" id="overScreen">
+      <div class="over-card">
+        <p class="over-card__ribbon">영업 종료!</p>
+        <p class="over-card__label">최종 점수</p>
+        <p class="over-card__score"><b id="finalScore">0</b><span>점</span></p>
+        <div class="over-card__badges">
+          <div class="pill pill--record hidden" id="recordBadge">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v4a4 4 0 0 1-8 0z" fill="#FFD86B"/><path d="M8 5H5.5a2.5 2.5 0 0 0 2.5 4M16 5h2.5a2.5 2.5 0 0 1-2.5 4" fill="none" stroke="#C98A0F" stroke-width="1.6"/><path d="M12 12v4M9 20h6M10 20v-2.4h4V20" fill="none" stroke="#C98A0F" stroke-width="1.8" stroke-linejoin="round"/></svg>
+            신기록!
+          </div>
+          <div class="pill pill--tier">
+            <canvas id="overArt" width="46" height="46" aria-hidden="true"></canvas>
+            <span>최고 간식 <b id="finalTier">별사탕</b></span>
+          </div>
+        </div>
+        <div class="ad-slot ad-slot--over" id="adOver"></div>
+        <div class="over-card__utility">
+          <button class="btn btn--ghost" id="btnSaveCard" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0l-4.2-4.2M12 15l4.2-4.2M5 19h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            결과 카드 저장
+          </button>
+          <button class="btn btn--ghost" id="btnShare" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 13.5l5-3M9.5 10.5l5 3" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><circle cx="17.5" cy="7" r="2.6" fill="none" stroke="currentColor" stroke-width="1.9"/><circle cx="6.5" cy="12" r="2.6" fill="none" stroke="currentColor" stroke-width="1.9"/><circle cx="17.5" cy="17" r="2.6" fill="none" stroke="currentColor" stroke-width="1.9"/></svg>
+            도전 링크 복사
+          </button>
+        </div>
+        <button class="btn btn--primary" id="btnAgain" type="button">한 판 더!</button>
+      </div>
+    </section>
+
+    <!-- 도감 -->
+    <section class="screen screen--dex hidden" id="dexScreen">
+      <div class="dex-card">
+        <header class="dex-card__head">
+          <h2>간식 도감</h2>
+          <button class="btn btn--close" id="btnDexClose" type="button">닫기</button>
+        </header>
+        <p class="dex-card__sub">같은 간식을 합치면 다음 단계로 진화해요</p>
+        <div class="dex-grid" id="dexGrid"></div>
+      </div>
+    </section>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </main>
+
+  <footer class="bottombar">
+    <div class="items">
+      <button class="item-btn" id="btnBomb" type="button">
+        <span class="item-btn__icon">
+          <svg viewBox="0 0 32 32" aria-hidden="true">
+            <circle cx="14" cy="19" r="9.4" fill="#4A3B33"/><circle cx="11" cy="16" r="3.2" fill="#8E8078" opacity=".55"/>
+            <path d="M20.5 11.5c1.8-2.4 3.8-3.3 5.6-2.8" fill="none" stroke="#B9793B" stroke-width="2.4" stroke-linecap="round"/>
+            <path d="M26.4 8.7l.9-2.9 2.4 1.4-1.7 2.4z" fill="#FFB23E"/>
+          </svg>
+        </span>
+        <span class="item-btn__label">폭탄</span>
+        <span class="item-btn__badge" id="bombCount">1</span>
+      </button>
+      <button class="item-btn" id="btnShake" type="button">
+        <span class="item-btn__icon">
+          <svg viewBox="0 0 32 32" aria-hidden="true">
+            <path d="M9 23V11a2.2 2.2 0 0 1 4.4 0v6" fill="none" stroke="#E0702B" stroke-width="2.6" stroke-linejoin="round"/>
+            <path d="M13.4 17v-2.4a2.1 2.1 0 0 1 4.2 0V17" fill="none" stroke="#E0702B" stroke-width="2.6"/>
+            <path d="M17.6 16.6v-1.2a2.1 2.1 0 0 1 4.2 0v4.6c0 3.2-2.2 5.6-5.4 5.6h-2.2c-2.8 0-4.4-1.4-5.6-3.4" fill="none" stroke="#E0702B" stroke-width="2.6" stroke-linejoin="round"/>
+            <path d="M6 6.5c1.4-1.2 2.8-1.2 4.2 0M21 3.5c1.4 1.2 2.8 1.2 4.2 0" fill="none" stroke="#F2A24A" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <span class="item-btn__label">흔들기</span>
+        <span class="item-btn__badge" id="shakeCount">1</span>
+      </button>
+    </div>
+    <div class="ad-slot ad-slot--bottom" id="adBottom" aria-label="광고 영역"></div>
+  </footer>
+</div>
+
+<script src="matter.min.js"></script>
+<script src="art.js"></script>
+<script src="audio.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
