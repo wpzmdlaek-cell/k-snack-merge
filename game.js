@@ -333,12 +333,26 @@
 
   function startBattle(o) {
     o = o || {};
-    if (document.getElementById('rankScreen')) {
-      var rk = document.getElementById('rankScreen');
-      rk.classList.add('hidden');
-    }
+    // 배틀 시작을 가로막는 패널·결과창을 먼저 모두 닫는다 (캔버스 터치 잠금 해제)
+    ['rankScreen', 'battleScreen', 'battleResult'].forEach(function (id) {
+      var n = document.getElementById(id);
+      if (n) { n.classList.add('hidden'); n.setAttribute('aria-hidden', 'true'); }
+    });
     if (window.KSnackRank && window.KSnackRank.isOpen && window.KSnackRank.isOpen()) window.KSnackRank.close();
+    var cnt = document.getElementById('battleCount');
+    if (cnt) { cnt.classList.add('hidden'); cnt.setAttribute('aria-hidden', 'true'); }
+
+    if (!W || !H) resize();
     startGame();
+
+    // 떨어뜨릴 간식이 반드시 하나는 준비되도록 보장
+    if (!(state.currentTier >= 0) || state.currentTier >= SNACKS.length) state.currentTier = pickDropTier();
+    if (!(state.nextTier >= 0) || state.nextTier >= SNACKS.length) state.nextTier = pickDropTier();
+    state.aimX = W / 2;
+    state.aiming = false;
+    state.canDropAt = 0;
+    drawHudArt();
+
     var dur = Math.max(0, Math.round(Number(o.dur) || 0));
     var startAt = Number(o.startAt) || Date.now();
     battleCtx = { dur: dur, endAt: startAt + dur * 1000, ended: false };
@@ -1548,10 +1562,19 @@
     window.addEventListener('resize', resize);
     window.addEventListener('orientationchange', function () { setTimeout(resize, 120); });
 
-    // PWA
+    // PWA (버전 쿼리로 예전 캐시를 확실히 교체)
     if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
       window.addEventListener('load', function () {
-        navigator.serviceWorker.register('sw.js').catch(function () {});
+        navigator.serviceWorker.register('sw.js?v=5', { updateViaCache: 'none' }).then(function (reg) {
+          if (reg && reg.update) reg.update().catch(function () {});
+          window.__KSNACK_SW = reg;
+        }).catch(function () {});
+      });
+      // 앱으로 돌아올 때마다 새 버전이 있는지 확인
+      document.addEventListener('visibilitychange', function () {
+        if (document.hidden) return;
+        var reg = window.__KSNACK_SW;
+        if (reg && reg.update) reg.update().catch(function () {});
       });
     }
 
@@ -1559,6 +1582,7 @@
   }
 
   /* 디버그/테스트 훅 */
+  window.KSNACK_GAME_BUILD = 'v5';
   window.__KSNACK = {
     state: state,
     toast: toast,

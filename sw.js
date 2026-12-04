@@ -1,16 +1,24 @@
-/* 야식 대통합! K-간식 합치기 — 서비스 워커 (오프라인 플레이) */
-const CACHE = 'ksnack-v4';
+/* 야식 대통합! K-간식 합치기 — 서비스 워커 (오프라인 플레이)
+ *
+ * 캐시 전략
+ *  - HTML(navigate): 네트워크 우선 → 실패 시 캐시 (새 배포가 바로 반영된다)
+ *  - 정적 자산: 캐시 우선. 자산 URL 에는 ?v=N 버전이 붙어 있어(예: game.js?v=5)
+ *    버전을 올리면 이전 캐시와 키가 달라져 자동으로 새 파일을 받아온다.
+ *    ⚠️ ignoreSearch 로 검색하면 ?v=4 같은 예전 캐시가 다시 잡히므로 쓰지 않는다.
+ */
+const VERSION = '5';
+const CACHE = 'ksnack-v5';
 const ASSETS = [
   './',
   './index.html',
-  './style.css',
-  './art.js',
-  './audio.js',
-  './rank.js',
-  './battle.js',
-  './game.js',
-  './matter.min.js',
-  './manifest.json',
+  './style.css?v=5',
+  './art.js?v=5',
+  './audio.js?v=5',
+  './rank.js?v=5',
+  './battle.js?v=5',
+  './game.js?v=5',
+  './matter.min.js?v=5',
+  './manifest.json?v=5',
   './jua-korean.woff2',
   './jua-latin.woff2',
   './icon-192.png',
@@ -22,6 +30,7 @@ self.addEventListener('install', (e) => {
   e.waitUntil(
     caches.open(CACHE)
       .then((c) => c.addAll(ASSETS))
+      .catch(() => {})            // 일부 자산 실패해도 설치는 계속
       .then(() => self.skipWaiting())
   );
 });
@@ -42,7 +51,7 @@ self.addEventListener('fetch', (e) => {
 
   if (req.mode === 'navigate') {
     e.respondWith(
-      fetch(req)
+      fetch(req, { cache: 'no-store' })
         .then((res) => {
           const copy = res.clone();
           caches.open(CACHE).then((c) => c.put('./index.html', copy));

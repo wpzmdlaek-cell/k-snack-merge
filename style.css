@@ -1102,7 +1102,27 @@ body.is-danger .warn-badge {
   box-shadow: 0 2px 0 #D0621A, inset 0 1px 0 rgba(255, 255, 255, .4);
   text-shadow: 0 1px 1px rgba(150, 70, 10, .3);
 }
-.chips--dur .chip { font-size: 12px; }
+.chips--dur .chip { font-size: 12px; flex: 1 1 calc(50% - 3px); }
+
+/* 초대 화면: 카톡·친구에게 보내기 (Web Share API) */
+.btn--kakao {
+  background: linear-gradient(180deg, #FFEB4D, #FEE500);
+  color: #3C1E1E;
+  border: 1.5px solid #E8CE00;
+  box-shadow: 0 3px 0 #D9C000;
+}
+.btn--kakao:active { transform: translateY(3px); box-shadow: none; }
+.btn--share {
+  width: 100%;
+  height: 46px;
+  margin: 2px 0 8px;
+  border-radius: 15px;
+  font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+  font-size: 14.5px;
+  font-weight: 800;
+  letter-spacing: -.2px;
+}
+.btn--share__ico { font-size: 16px; line-height: 1; }
 
 .battle-hint {
   margin: 2px 0 9px;

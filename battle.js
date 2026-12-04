@@ -27,7 +27,8 @@
     meal: { k: 'meal', e: '🍚', t: '밥 내기' },
     dishes: { k: 'dishes', e: '🧽', t: '설거지 내기' }
   };
-  var DURS = { 120: '2분 승부', 180: '3분 승부', 0: '끝장전' };
+  var DURS = { 60: '1분 승부', 120: '2분 승부', 180: '3분 승부', 0: '끝장전' };
+  var DUR_KEYS = [60, 120, 180, 0];
 
   var $ = function (id) { return document.getElementById(id); };
   function lsGet(k, d) { try { var v = localStorage.getItem(k); return v == null ? d : v; } catch (e) { return d; } }
@@ -69,7 +70,7 @@
   }
   function normDur(d) {
     d = num(d);
-    return (d === 120 || d === 180 || d === 0) ? d : 120;
+    return DUR_KEYS.indexOf(d) >= 0 ? d : 120;
   }
   function durLabel(d) { return DURS[normDur(d)] || '2분 승부'; }
   function fmtTime(ms) {
@@ -179,6 +180,7 @@
     el.waitSummary = $('battleWaitSummary');
     el.link = $('battleLink');
     el.copyInvite = $('btnBattleCopyInvite');
+    el.share = $('btnBattleShare');
     el.cancel = $('btnBattleCancel');
     el.inviteText = $('battleInviteText');
     el.acceptSummary = $('battleAcceptSummary');
@@ -376,6 +378,44 @@
         : '방을 만들지 못했어요. 네트워크를 확인해 주세요';
       hint(el.createHint, msg, 'error');
     });
+  }
+
+  /**
+   * 초대 링크 공유 — 모바일에서는 Web Share API 로 카카오톡·문자 등 공유 시트를 바로 연다.
+   * 미지원 브라우저(데스크톱·인앱 일부)는 클립보드 복사 + 안내 토스트로 대체한다.
+   */
+  function shareInvite() {
+    click();
+    if (!S) return;
+    var url = inviteUrl();
+    var title = 'K-간식 합치기 1:1 배틀';
+    var text = '⚔️ K-간식 합치기 1:1 배틀!\n[' + S.wag.t + ' · ' + durLabel(S.dur) + '] 도전장이 왔어요.\n' +
+      '링크를 열고 "OK! 배틀 시작"을 누르면 바로 대결!\n' + url;
+
+    var copyFallback = function (why) {
+      copyText(text, function (ok) {
+        toast(ok
+          ? '공유를 지원하지 않는 브라우저예요. 초대 문구를 복사했어요!'
+          : '공유가 안 되면 링크를 길게 눌러 복사해 주세요', 2200);
+      });
+    };
+
+    if (navigator.share) {
+      try {
+        navigator.share({ title: title, text: text, url: url }).then(function () {
+          // 공유 시트에서 카톡을 고르면 대화방으로 바로 전달된다.
+        }).catch(function (err) {
+          var name = err && err.name;
+          if (name === 'AbortError') return;    // 사용자가 그냥 닫음
+          copyFallback(name);
+        });
+        return;
+      } catch (e) {
+        copyFallback('throw');
+        return;
+      }
+    }
+    copyFallback('unsupported');
   }
 
   function showWaitView() {
@@ -594,12 +634,47 @@
     if (!S.startAt || S.startAt < Date.now() - 30000) S.startAt = Date.now();
     S.status = 'playing';
     S.endedLocal = false;
+
+    // 방장도 도전자와 똑같이: 카운트다운·패널·결과창을 모두 걷어내고 캔버스 터치를 풀어준다
+    if (countTimer) { clearInterval(countTimer); countTimer = null; }
+    if (el.count) { el.count.classList.add('hidden'); el.count.setAttribute('aria-hidden', 'true'); }
+    closePanel();
+    hideResultScreen();
+    if (el.waitMsg) el.waitMsg.classList.add('hidden');
+
     showBar();
-    if (global.__KSNACK && global.__KSNACK.startBattle) {
-      global.__KSNACK.startBattle({ dur: S.dur, startAt: S.startAt });
-    }
+    ensureGameStarted();
     startSync();
     startTick();
+  }
+
+  /**
+   * game.js 에 새 판을 실제로 시작시킨다.
+   * 예전 game.js 가 캐시에 남아 startBattle 이 없거나 시작이 막히면 몇 번 다시 시도하고,
+   * 그래도 phase 가 'playing' 이 아니면 새로고침 안내 배너를 띄운다 (엉뚱한 판을 시작하지 않는다).
+   */
+  function ensureGameStarted(tries) {
+    if (!S) return;
+    var g = global.__KSNACK;
+    var attempt = (tries || 0) + 1;
+
+    if (g && typeof g.startBattle === 'function') {
+      try {
+        g.startBattle({ dur: S.dur, startAt: S.startAt });
+      } catch (e) {
+        if (window.console) console.warn('[battle] startBattle failed', e);
+      }
+    }
+
+    var playing = !!(g && g.state && g.state.phase === 'playing');
+    if (playing) return;
+    if (attempt < 12) {
+      setTimeout(function () { ensureGameStarted(attempt); }, 250);
+      return;
+    }
+    // 여기까지 왔다는 것은 game.js 가 예전 버전이거나 시작이 막힌 것 — 스스로 판을 시작하지 않고 안내한다
+    if (global.KSNACK_showUpdateBanner) global.KSNACK_showUpdateBanner();
+    toast('게임 화면을 시작하지 못했어요. 새로고침해 주세요', 4000);
   }
 
   /* =======================================================================
@@ -1278,6 +1353,7 @@
     });
     if (el.cancel) el.cancel.addEventListener('click', cancelWaiting);
     if (el.copyInvite) el.copyInvite.addEventListener('click', copyInvite);
+    if (el.share) el.share.addEventListener('click', shareInvite);
     if (el.acceptBtn) el.acceptBtn.addEventListener('click', acceptBattle);
     if (el.acceptCancel) el.acceptCancel.addEventListener('click', exitBattle);
     if (el.link) el.link.addEventListener('focus', function () { this.select(); });
@@ -1311,12 +1387,15 @@
     }
   }
 
+  global.KSNACK_BATTLE_BUILD = 'v5';
+
   var api = {
     open: openPanel,
     close: closePanel,
     isOpen: isPanelOpen,
     isActive: function () { return !!(S && (S.status === 'playing' || S.status === 'waitingEnd' || S.status === 'countdown')); },
     onLocalEnd: onLocalEnd,
+    share: shareInvite,
     info: function () {
       if (!S) return null;
       return {
