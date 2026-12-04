@@ -906,7 +906,10 @@
    *  입력
    * ===================================================================== */
   function isOverlayOpen() {
-    return !overScreen.classList.contains('hidden') || !dexScreen.classList.contains('hidden');
+    var rank = document.getElementById('rankScreen');
+    return !overScreen.classList.contains('hidden') ||
+      !dexScreen.classList.contains('hidden') ||
+      (!!rank && !rank.classList.contains('hidden'));
   }
 
   function aimFromEvent(e) {
@@ -957,6 +960,7 @@
 
   $('btnRestart').addEventListener('click', function () {
     window.SFX.click();
+    if (window.KSnackRank && window.KSnackRank.isOpen()) window.KSnackRank.close();
     if (state.phase === 'playing') { startGame(); toast('새로 시작!'); }
     else { startGame(); }
   });
@@ -1037,6 +1041,7 @@
   }
 
   function openDex() {
+    if (window.KSnackRank && window.KSnackRank.isOpen()) window.KSnackRank.close();
     window.SFX.click();
     buildDex();
     refreshDex();
@@ -1063,6 +1068,11 @@
     c.drawImage(window.SnackArt.sprite(state.bestTier), 2, 2, 88, 88);
 
     overScreen.classList.remove('hidden');
+
+    // 실시간 순위표: 닉네임 입력·등록 UI 준비 (js/rank.js)
+    if (window.KSnackRank && window.KSnackRank.onGameOver) {
+      window.KSnackRank.onGameOver(state.score, state.bestTier);
+    }
   }
 
   function drawStartArt() {
@@ -1423,6 +1433,7 @@
   /* 디버그/테스트 훅 */
   window.__KSNACK = {
     state: state,
+    toast: toast,
     dropAt: function (tier, x) { return dropTier(tier, x); },
     start: startGame,
     end: endGame,

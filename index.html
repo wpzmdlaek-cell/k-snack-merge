@@ -29,6 +29,10 @@
         <span class="brand__sub">K-간식 합치기</span>
       </div>
       <div class="topbar__actions">
+        <button class="rank-btn" id="btnRank" type="button" aria-label="실시간 순위표 열기" title="실시간 순위">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.6 4h8.8v4.6a4.4 4.4 0 0 1-8.8 0z" fill="currentColor"/><path d="M7.6 5.4H5.2a2.6 2.6 0 0 0 2.6 3.9M16.4 5.4h2.4a2.6 2.6 0 0 1-2.6 3.9" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M12 12.9v3M8.5 19.6h7M10.3 19.6v-2.5h3.4v2.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg>
+          <span>순위</span>
+        </button>
         <button class="icon-btn" id="btnSound" type="button" aria-label="소리 끄기" title="소리">
           <svg class="ico ico--on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.2L12 5.4v13.2L7.2 14.5H4z" fill="currentColor"/><path d="M15.2 8.6a5 5 0 0 1 0 6.8M17.8 6a8.4 8.4 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
           <svg class="ico ico--off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.2L12 5.4v13.2L7.2 14.5H4z" fill="currentColor"/><path d="M15.5 9.5l5 5m0-5l-5 5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
@@ -97,6 +101,19 @@
           </div>
         </div>
         <div class="ad-slot ad-slot--over" id="adOver"></div>
+
+        <!-- 실시간 순위 등록 -->
+        <div class="rank-entry" id="rankEntry">
+          <div class="rank-entry__row">
+            <input class="rank-entry__input" id="nickInput" type="text" maxlength="10" autocomplete="nickname" enterkeyhint="done" placeholder="닉네임" aria-label="순위표에 표시할 닉네임">
+            <button class="btn btn--rank" id="btnRankSubmit" type="button">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.6 4h8.8v4.6a4.4 4.4 0 0 1-8.8 0z" fill="#FFD86B"/><path d="M7.6 5.4H5.2a2.6 2.6 0 0 0 2.6 3.9M16.4 5.4h2.4a2.6 2.6 0 0 1-2.6 3.9" fill="none" stroke="#B5761B" stroke-width="1.7"/><path d="M12 12.9v3M8.5 19.6h7M10.3 19.6v-2.5h3.4v2.5" fill="none" stroke="#B5761B" stroke-width="1.8" stroke-linejoin="round"/></svg>
+              <span class="btn-rank__label">순위 등록</span>
+            </button>
+          </div>
+          <p class="rank-entry__hint" id="rankHint">닉네임을 정하면 실시간 순위표에 올라가요</p>
+        </div>
+
         <div class="over-card__utility">
           <button class="btn btn--ghost" id="btnSaveCard" type="button">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0l-4.2-4.2M12 15l4.2-4.2M5 19h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -120,6 +137,27 @@
         </header>
         <p class="dex-card__sub">같은 간식을 합치면 다음 단계로 진화해요</p>
         <div class="dex-grid" id="dexGrid"></div>
+      </div>
+    </section>
+
+    <!-- 실시간 순위표 -->
+    <section class="screen screen--rank hidden" id="rankScreen" aria-hidden="true">
+      <div class="rank-card" role="dialog" aria-modal="true" aria-labelledby="rankTitle">
+        <header class="rank-card__head">
+          <h2 id="rankTitle">
+            <svg class="rank-card__trophy" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.6 4h8.8v4.6a4.4 4.4 0 0 1-8.8 0z" fill="#FFC93C"/><path d="M7.6 5.4H5.2a2.6 2.6 0 0 0 2.6 3.9M16.4 5.4h2.4a2.6 2.6 0 0 1-2.6 3.9" fill="none" stroke="#D79A18" stroke-width="1.7"/><path d="M12 12.9v3M8.5 19.6h7M10.3 19.6v-2.5h3.4v2.5" fill="none" stroke="#D79A18" stroke-width="1.8" stroke-linejoin="round"/></svg>
+            실시간 순위
+          </h2>
+          <div class="rank-card__tools">
+            <button class="rank-refresh" id="btnRankRefresh" type="button" aria-label="순위표 새로고침" title="새로고침">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.2 12a7.2 7.2 0 1 1-2.4-5.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M19.4 3.8v4.6h-4.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <button class="btn btn--close" id="btnRankClose" type="button">닫기</button>
+          </div>
+        </header>
+        <p class="rank-card__sub" id="rankStatus">TOP 20 · 불러오는 중…</p>
+        <div class="rank-list" id="rankList"></div>
+        <p class="rank-card__foot" id="rankFoot">점수를 등록하면 여기에 바로 올라와요</p>
       </div>
     </section>
 
@@ -159,6 +197,7 @@
 <script src="matter.min.js"></script>
 <script src="art.js"></script>
 <script src="audio.js"></script>
+<script src="rank.js"></script>
 <script src="game.js"></script>
 </body>
 </html>

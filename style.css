@@ -669,7 +669,234 @@ body.is-danger .warn-badge {
 }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
 
+/* ---------- 실시간 순위표 ---------- */
+.rank-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 34px;
+  padding: 0 10px 0 8px;
+  border-radius: 12px;
+  border: 1.5px solid #FFD9A8;
+  background: linear-gradient(180deg, #FFF7DC, #FFE4AC);
+  color: #A4700A;
+  font-family: var(--font);
+  font-size: 12px;
+  letter-spacing: -.2px;
+  box-shadow: 0 2px 0 #EFCB84;
+  cursor: pointer;
+  padding-top: 0;
+  transition: transform .08s ease;
+}
+.rank-btn:active { transform: translateY(2px); box-shadow: none; }
+.rank-btn .ico { width: 16px; height: 16px; display: block; color: #E09A1A; }
+
+/* 게임 오버 - 순위 등록 */
+.rank-entry { margin: 0 0 10px; }
+.rank-entry__row { display: flex; gap: 6px; }
+.rank-entry__input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 40px;
+  padding: 0 12px;
+  border-radius: 13px;
+  border: 1.5px solid #FFDDB4;
+  background: #FFFBF3;
+  font-family: var(--font);
+  font-size: 15px;
+  color: var(--brown);
+  box-shadow: inset 0 1px 0 #fff;
+  outline: none;
+}
+.rank-entry__input::placeholder { color: #C4A689; font-size: 13px; }
+.rank-entry__input:focus { border-color: #FFB25C; box-shadow: 0 0 0 3px rgba(255, 160, 74, .18); }
+.rank-entry__input:disabled { color: #A98565; background: #FFF4E4; }
+.btn--rank {
+  flex: none;
+  height: 40px;
+  padding: 0 11px;
+  border-radius: 13px;
+  background: linear-gradient(180deg, #FFD465, #F0A21B);
+  color: #5B3A02;
+  font-size: 13px;
+  letter-spacing: -.2px;
+  box-shadow: 0 3px 0 #C57E0B;
+  white-space: nowrap;
+}
+.btn--rank svg { width: 16px; height: 16px; flex: none; }
+.btn--rank:active { transform: translateY(3px); box-shadow: none; }
+.btn--rank:disabled { opacity: .55; cursor: default; transform: none; box-shadow: 0 3px 0 #D9AE6A; }
+.btn--rank.is-ok { background: linear-gradient(180deg, #9FE07A, #5FBF3F); color: #1F4A10; box-shadow: 0 3px 0 #3E8C25; }
+.rank-entry__hint {
+  margin: 6px 0 0;
+  min-height: 13px;
+  font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+  font-size: 10.5px;
+  line-height: 1.35;
+  color: var(--brown-3);
+}
+.rank-entry__hint.is-error { color: #D0451E; }
+.rank-entry__hint.is-done { color: #B87400; font-weight: 700; }
+
+/* 순위표 모달 */
+.screen--rank { align-items: center; }
+.rank-card {
+  width: 100%;
+  max-width: 350px;
+  max-height: 84%;
+  display: flex;
+  flex-direction: column;
+  padding: 14px 12px 12px;
+  background: var(--white);
+  border: 2px solid #FFE3C0;
+  border-radius: 24px;
+  box-shadow: 0 18px 40px rgba(120, 70, 25, .35);
+  animation: cardPop .26s cubic-bezier(.2, 1.5, .45, 1);
+}
+.rank-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.rank-card__head h2 {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 19px;
+  color: var(--brown);
+  letter-spacing: -.3px;
+}
+.rank-card__trophy { width: 21px; height: 21px; flex: none; }
+.rank-card__tools { display: flex; align-items: center; gap: 5px; }
+.rank-refresh {
+  width: 32px; height: 32px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: #FFF0DA;
+  color: #8A5A32;
+  cursor: pointer;
+  padding: 0;
+}
+.rank-refresh svg { width: 15px; height: 15px; }
+.rank-refresh:active { transform: translateY(1px); }
+.rank-card__sub {
+  margin: 5px 0 8px;
+  font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+  font-size: 10.5px;
+  color: var(--brown-3);
+}
+.rank-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 1px 2px 1px 1px;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+}
+.rank-row {
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #FFFBF3, #FFF4E4);
+  border: 1px solid #FFE9CE;
+}
+.rank-row--top { background: linear-gradient(180deg, #FFFAE4, #FFEFC8); border-color: #F7DE9C; }
+.rank-row.is-me {
+  border-color: #FF9E45;
+  background: linear-gradient(180deg, #FFF3E0, #FFE7C6);
+  box-shadow: inset 0 0 0 1.5px rgba(255, 150, 60, .45);
+}
+.rank-row.is-fresh { animation: rankGlow 1.1s ease-out 2; }
+@keyframes rankGlow {
+  0% { box-shadow: inset 0 0 0 2px rgba(255, 145, 50, .75), 0 0 0 0 rgba(255, 140, 60, .45); }
+  100% { box-shadow: inset 0 0 0 1.5px rgba(255, 150, 60, .45), 0 0 0 12px rgba(255, 140, 60, 0); }
+}
+.rank-no {
+  width: 26px; height: 26px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  color: #8A5A32;
+  background: #FFF0D8;
+  font-variant-numeric: tabular-nums;
+}
+.rank-no--1 { background: linear-gradient(180deg, #FFE07A, #F0A81E); color: #6B4200; box-shadow: 0 2px 0 #C98A0F; }
+.rank-no--2 { background: linear-gradient(180deg, #EEF3F8, #AEB9C6); color: #46505C; box-shadow: 0 2px 0 #8A96A4; }
+.rank-no--3 { background: linear-gradient(180deg, #F6C79E, #C97A3A); color: #5B2D08; box-shadow: 0 2px 0 #A05E24; }
+.rank-main { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.rank-name {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13.5px;
+  color: var(--brown);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.rank-me-badge {
+  flex: none;
+  font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+  font-size: 8.5px;
+  font-weight: 800;
+  padding: 1px 5px;
+  border-radius: 999px;
+  background: #FF8A3D;
+  color: #fff;
+}
+.rank-meta {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+  font-size: 10px;
+  color: var(--brown-3);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.rank-icon { width: 15px; height: 15px; flex: none; display: block; }
+.rank-score {
+  font-size: 15px;
+  color: var(--orange-deep);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.3px;
+}
+.rank-card__foot {
+  margin: 8px 0 0;
+  font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+  font-size: 10px;
+  color: var(--brown-3);
+  text-align: center;
+}
+.rank-state {
+  padding: 26px 10px;
+  text-align: center;
+  white-space: pre-line;
+  font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--brown-3);
+}
+.rank-state--empty { color: var(--brown-2); }
+
 /* 아주 작은 화면 보정 */
+@media (max-width: 370px) {
+  .rank-btn { padding: 0 8px 0 7px; }
+  .rank-btn span { display: none; }
+}
+
 @media (max-height: 700px) {
   .title { font-size: 34px; }
   .start-art { width: 176px; height: 160px; }
