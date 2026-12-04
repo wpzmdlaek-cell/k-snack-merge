@@ -519,7 +519,9 @@
     }
     return readBoard().then(function (list) {
       lastSyncAt = Date.now();
-      el.status.textContent = 'TOP ' + Math.min(list.length, TOP_SHOW) + ' · ' + fmtAgo(lastSyncAt);
+      el.status.textContent = list.length
+        ? 'TOP ' + Math.min(list.length, TOP_SHOW) + ' · ' + fmtAgo(lastSyncAt)
+        : '아직 기록 없음 · ' + fmtAgo(lastSyncAt);
       renderRows(list, { highlight: lastHighlight });
       el.foot.textContent = (el.list.scrollHeight > el.list.clientHeight + 4)
         ? '아래로 스크롤해 더 보기 · 20초마다 자동 갱신'
