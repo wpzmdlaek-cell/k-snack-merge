@@ -908,3 +908,461 @@ body.is-danger .warn-badge {
   .ad-slot--bottom { height: 30px; }
   .item-btn { height: 40px; }
 }
+
+/* ======================================================================
+   1:1 내기 배틀
+   ====================================================================== */
+.battle-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 34px;
+  padding: 0 9px 0 7px;
+  border-radius: 12px;
+  border: 1.5px solid #FFC9B4;
+  background: linear-gradient(180deg, #FFF1EC, #FFD8C6);
+  color: #C0442A;
+  font-family: var(--font);
+  font-size: 12px;
+  letter-spacing: -.2px;
+  box-shadow: 0 2px 0 #F0BCA5;
+  cursor: pointer;
+  transition: transform .08s ease;
+}
+.battle-btn:active { transform: translateY(2px); box-shadow: none; }
+.battle-btn__ico { font-size: 13px; line-height: 1; }
+.battle-btn__label { font-size: 11.5px; }
+
+/* 시작 화면 배틀 버튼 */
+.btn--battle {
+  width: 100%;
+  height: 46px;
+  margin-top: 8px;
+  border-radius: 16px;
+  font-size: 16px;
+  color: #B23E1E;
+  background: linear-gradient(180deg, #FFF4EC, #FFDCC8);
+  border: 1.5px solid #FFC4AC;
+  box-shadow: 0 3px 0 #F0BCA5;
+}
+.btn--battle:active { transform: translateY(3px); box-shadow: none; }
+.btn--battle small {
+  font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: #B9856A;
+}
+
+/* ---------- 실시간 대결 바 ---------- */
+.battle-bar {
+  margin-top: 7px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  height: 42px;
+  padding: 0 8px;
+  border-radius: 13px;
+  background: linear-gradient(180deg, #4A2C17, #35200F);
+  box-shadow: 0 2px 8px rgba(90, 50, 20, .3), inset 0 1px 0 rgba(255, 220, 180, .22);
+  border: 1.5px solid #6B4322;
+  animation: barIn .22s ease;
+}
+@keyframes barIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+.bb-team { display: flex; align-items: center; gap: 5px; min-width: 0; flex: 1 1 0; }
+.bb-team--opp { justify-content: flex-end; }
+.bb-name {
+  font-size: 10.5px;
+  color: #FFD9B0;
+  max-width: 58px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.bb-score {
+  font-size: 19px;
+  line-height: 1;
+  color: #FFE9B0;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, .5);
+}
+.bb-art { width: 24px; height: 24px; display: block; flex: none; }
+.bb-core {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  min-width: 72px;
+}
+.bb-wager {
+  font-size: 8.5px;
+  color: #C9A074;
+  max-width: 100px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.bb-timer {
+  font-size: 15px;
+  line-height: 1;
+  color: #FFB066;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .5px;
+}
+.bb-timer.is-low { color: #FF6B4A; animation: lowPulse .6s ease-in-out infinite alternate; }
+@keyframes lowPulse { from { opacity: .65; } to { opacity: 1; } }
+
+/* ---------- 배틀 모달 ---------- */
+.screen--battle { align-items: center; padding: 12px; }
+.battle-card {
+  width: 100%;
+  max-width: 344px;
+  max-height: 100%;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 14px 14px 14px;
+  background: var(--white);
+  border: 2px solid #FFE3C0;
+  border-radius: 24px;
+  box-shadow: 0 18px 40px rgba(120, 70, 25, .35);
+  animation: cardPop .26s cubic-bezier(.2, 1.5, .45, 1);
+}
+.battle-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 2px;
+}
+.battle-card__head h2 {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 19px;
+  color: var(--brown);
+  letter-spacing: -.3px;
+}
+.battle-card__sub {
+  margin: 3px 0 10px;
+  font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+  font-size: 10.5px;
+  line-height: 1.4;
+  color: var(--brown-3);
+}
+.battle-view { display: flex; flex-direction: column; }
+
+.bfield { display: flex; flex-direction: column; gap: 3px; margin: 0 0 9px; }
+.bfield__label {
+  margin: 0 0 4px;
+  display: block;
+  font-size: 11px;
+  letter-spacing: .2px;
+  color: var(--brown-2);
+}
+.bfield__input {
+  height: 38px;
+  width: 100%;
+  border-radius: 12px;
+  border: 1.5px solid #FFDFB6;
+  background: #FFFBF3;
+  padding: 0 11px;
+  font-family: var(--font);
+  font-size: 14px;
+  color: var(--brown);
+  outline: none;
+}
+.bfield__input::placeholder { color: #C4A689; font-size: 12.5px; }
+.bfield__input:focus { border-color: #FFB25C; box-shadow: 0 0 0 3px rgba(255, 160, 74, .18); }
+.bfield__input--custom { margin: -3px 0 9px; }
+
+.chips { display: flex; flex-wrap: wrap; gap: 5px; margin: 0 0 9px; }
+.chip {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 34px;
+  padding: 0 9px;
+  border-radius: 11px;
+  border: 1.5px solid #FFDFB6;
+  background: #FFF8EC;
+  color: #8A6440;
+  font-family: var(--font);
+  font-size: 12px;
+  letter-spacing: -.2px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform .07s ease;
+}
+.chip:active { transform: translateY(1px); }
+.chip.is-on {
+  border-color: #FFA55C;
+  background: linear-gradient(180deg, #FFB56E, #F58838);
+  color: #fff;
+  box-shadow: 0 2px 0 #D0621A, inset 0 1px 0 rgba(255, 255, 255, .4);
+  text-shadow: 0 1px 1px rgba(150, 70, 10, .3);
+}
+.chips--dur .chip { font-size: 12px; }
+
+.battle-hint {
+  margin: 2px 0 9px;
+  min-height: 14px;
+  font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+  font-size: 10.5px;
+  line-height: 1.45;
+  color: var(--brown-3);
+  text-align: center;
+}
+.battle-hint.is-error { color: #D0451E; font-weight: 700; }
+.battle-hint.is-done { color: #B87400; font-weight: 700; }
+.battle-hint2 {
+  margin: 8px 0 12px;
+  font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+  font-size: 10.5px;
+  line-height: 1.5;
+  color: var(--brown-3);
+  text-align: center;
+}
+.battle-hint2 b { color: var(--orange-deep); }
+.btn--battle-go { height: 46px; font-size: 17px; border-radius: 16px; }
+.btn--battle-go:disabled { opacity: .6; }
+
+.battle-wait__title {
+  margin: 12px 0 6px;
+  text-align: center;
+  font-size: 16px;
+  color: var(--brown);
+}
+.battle-dots { animation: dots 1.2s steps(4) infinite; }
+@keyframes dots { 0% { opacity: .2; } 50% { opacity: 1; } 100% { opacity: .2; } }
+.battle-summary {
+  margin: 0 0 10px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--orange-deep);
+  background: #FFF3E2;
+  border: 1px dashed #FFD3A1;
+  border-radius: 11px;
+  padding: 7px 8px;
+  line-height: 1.35;
+}
+.battle-link { display: flex; gap: 6px; margin-bottom: 4px; }
+.battle-link__input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 36px;
+  border-radius: 10px;
+  border: 1.5px solid #FFDFB6;
+  background: #FFFBF3;
+  padding: 0 9px;
+  font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+  font-size: 10.5px;
+  color: #8A6440;
+  outline: none;
+}
+.battle-link__btn { flex: none; height: 36px; padding: 0 12px; font-size: 12px; }
+.battle-accept__text {
+  margin: 12px 0 8px;
+  text-align: center;
+  font-size: 15px;
+  line-height: 1.4;
+  color: var(--brown);
+}
+.battle-accept__text b { color: var(--orange-deep); }
+
+/* ---------- 카운트다운 ---------- */
+.battle-count {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(60% 50% at 50% 45%, rgba(255, 246, 231, .92), rgba(72, 42, 16, .55));
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+}
+.battle-count span {
+  font-size: 96px;
+  line-height: 1;
+  color: #FF8A3D;
+  text-shadow: 0 4px 0 #C9571A, 0 10px 24px rgba(160, 70, 20, .45), 0 0 0 8px rgba(255, 255, 255, .6);
+  -webkit-text-stroke: 2px #fff;
+}
+.battle-count.is-go span { font-size: 62px; color: #FFD86B; text-shadow: 0 4px 0 #C9900F, 0 10px 24px rgba(160, 90, 10, .45); }
+.battle-count span.pop2 { animation: countPop .42s cubic-bezier(.2, 1.6, .4, 1); display: inline-block; }
+@keyframes countPop {
+  0% { transform: scale(1.7); opacity: .2; }
+  60% { transform: scale(.94); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+/* 내 판 종료 후 집계 대기 */
+.battle-waiting-msg {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 5;
+  background: rgba(58, 34, 14, .88);
+  color: #FFF1DC;
+  font-size: 14px;
+  padding: 12px 20px;
+  border-radius: 999px;
+  box-shadow: 0 8px 20px rgba(60, 30, 10, .3);
+  white-space: nowrap;
+  animation: fadeIn .2s ease;
+}
+
+/* ---------- 배틀 결과 ---------- */
+.screen--battle-result { align-items: center; padding: 14px; }
+.battle-result {
+  position: relative;
+  width: 100%;
+  max-width: 330px;
+  max-height: 100%;
+  overflow-y: auto;
+  background: var(--white);
+  border: 2px solid #FFE3C0;
+  border-radius: 26px;
+  padding: 28px 16px 16px;
+  text-align: center;
+  box-shadow: 0 18px 40px rgba(120, 70, 25, .35);
+  animation: cardPop .32s cubic-bezier(.2, 1.5, .45, 1);
+  overflow: visible;
+}
+.battle-result__ribbon {
+  position: absolute;
+  top: -15px;
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  background: linear-gradient(180deg, #FFC94A, #F09A18);
+  color: #5A3800;
+  font-size: 15px;
+  letter-spacing: .4px;
+  padding: 6px 20px;
+  border-radius: 999px;
+  box-shadow: 0 4px 0 #C97F0C, 0 8px 14px rgba(190, 130, 30, .3);
+  white-space: nowrap;
+}
+.battle-result__ribbon.is-lose {
+  background: linear-gradient(180deg, #FFD3C2, #F0A184);
+  color: #7C2B12;
+  box-shadow: 0 4px 0 #C97C58, 0 8px 14px rgba(190, 110, 70, .3);
+}
+.battle-result__ribbon.is-draw {
+  background: linear-gradient(180deg, #EFF3F8, #C6D0DA);
+  color: #46505C;
+  box-shadow: 0 4px 0 #9AA6B2, 0 8px 14px rgba(120, 130, 145, .25);
+}
+.battle-result__line {
+  margin: 10px 0 12px;
+  font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1.5;
+  color: var(--brown);
+  word-break: keep-all;
+}
+.battle-result__scores {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 0 0 14px;
+  padding: 10px 8px;
+  border-radius: 18px;
+  background: linear-gradient(180deg, #FFF6E7, #FFEBD2);
+  border: 1.5px solid #FFE0BB;
+}
+.brs { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.brs span { font-size: 9.5px; color: var(--brown-3); letter-spacing: .5px; }
+.brs b {
+  font-size: 13px;
+  color: var(--brown-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.brs i {
+  font-style: normal;
+  font-size: 30px;
+  line-height: 1.05;
+  color: var(--orange-deep);
+  font-variant-numeric: tabular-nums;
+}
+.brs--opp i { color: #B07A3E; }
+.brs__vs { font-size: 12px; color: #C4A689; flex: none; }
+.battle-result__btns { display: flex; gap: 6px; margin-bottom: 8px; }
+.battle-result__btns .btn { flex: 1 1 0; }
+.battle-result .btn--primary { height: 48px; font-size: 18px; margin-top: 2px; }
+.battle-result > .btn--ghost { width: 100%; margin-top: 6px; }
+.battle-result .btn--ghost {
+  height: 38px;
+  font-size: 12.5px;
+}
+
+@media (max-width: 370px) {
+  .battle-btn__label { display: none; }
+  .battle-btn { padding: 0 8px; }
+  .chip { font-size: 11px; padding: 0 7px; }
+}
+@media (max-height: 700px) {
+  .battle-card { padding: 12px; }
+  .battle-card__sub { margin-bottom: 8px; }
+  .bfield__input { height: 34px; }
+  .chip { height: 30px; font-size: 11.5px; }
+  .battle-hint { margin-bottom: 6px; }
+  .btn--battle-go { height: 42px; font-size: 16px; }
+  .battle-count span { font-size: 76px; }
+  .battle-result { padding: 22px 14px 14px; }
+  .brs i { font-size: 26px; }
+}
+
+/* ---------- 시작 화면 닉네임 ---------- */
+.start-nick {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  height: 42px;
+  margin: 0 0 9px;
+  padding: 0 10px;
+  border-radius: 14px;
+  border: 1.5px solid #FFD9AE;
+  background: rgba(255, 255, 255, .86);
+  box-shadow: inset 0 1px 0 #fff;
+  text-align: left;
+}
+.start-nick__tag { font-size: 14px; line-height: 1; flex: none; }
+.start-nick__label {
+  flex: none;
+  font-size: 11px;
+  letter-spacing: .2px;
+  color: var(--orange-deep);
+}
+.start-nick__input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 30px;
+  border: 0;
+  background: transparent;
+  padding: 0 2px;
+  font-family: var(--font);
+  font-size: 14px;
+  color: var(--brown);
+  outline: none;
+  text-align: right;
+}
+.start-nick__input::placeholder { color: #C6A98C; font-size: 11.5px; }
+.start-nick:focus-within { border-color: #FFB25C; box-shadow: 0 0 0 3px rgba(255, 160, 74, .18); }
+
+@media (max-height: 760px) {
+  .start-art { width: 190px; height: 168px; }
+  .howto { margin-bottom: 10px; }
+  .howto li { margin: 5px 0; }
+}
+@media (max-height: 700px) {
+  .start-art { width: 160px; height: 140px; }
+  .start-nick { height: 38px; margin-bottom: 7px; }
+}

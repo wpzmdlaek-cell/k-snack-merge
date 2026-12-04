@@ -29,6 +29,9 @@
         <span class="brand__sub">K-간식 합치기</span>
       </div>
       <div class="topbar__actions">
+        <button class="battle-btn" id="btnBattle" type="button" aria-label="1:1 배틀 열기" title="1:1 배틀">
+          <span class="battle-btn__ico" aria-hidden="true">⚔️</span><span class="battle-btn__label">1:1</span>
+        </button>
         <button class="rank-btn" id="btnRank" type="button" aria-label="실시간 순위표 열기" title="실시간 순위">
           <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.6 4h8.8v4.6a4.4 4.4 0 0 1-8.8 0z" fill="currentColor"/><path d="M7.6 5.4H5.2a2.6 2.6 0 0 0 2.6 3.9M16.4 5.4h2.4a2.6 2.6 0 0 1-2.6 3.9" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M12 12.9v3M8.5 19.6h7M10.3 19.6v-2.5h3.4v2.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg>
           <span>순위</span>
@@ -61,6 +64,23 @@
         <b class="hud__nextname" id="nextName">별사탕</b>
       </div>
     </div>
+
+    <!-- 1:1 배틀 실시간 현황 바 -->
+    <div class="battle-bar hidden" id="battleBar" aria-live="polite">
+      <div class="bb-team bb-team--me">
+        <span class="bb-name" id="bbMyName">나</span>
+        <b class="bb-score" id="bbMyScore">0</b>
+      </div>
+      <div class="bb-core">
+        <span class="bb-wager" id="bbWager">☕ 커피 내기</span>
+        <span class="bb-timer" id="bbTimer">2:00</span>
+      </div>
+      <div class="bb-team bb-team--opp">
+        <b class="bb-score" id="bbOppScore">0</b>
+        <span class="bb-name" id="bbOppName">상대</span>
+        <canvas class="bb-art" id="bbOppArt" width="48" height="48" aria-hidden="true"></canvas>
+      </div>
+    </div>
   </header>
 
   <main class="stage" id="stage">
@@ -79,7 +99,15 @@
           <li><span class="howto__dot">2</span>별사탕 → 황금 왕통닭, 11단계 진화</li>
           <li><span class="howto__dot">3</span>위험선을 넘치면 영업 종료!</li>
         </ul>
+        <label class="start-nick" for="startNick">
+          <span class="start-nick__tag" aria-hidden="true">🏷</span>
+          <span class="start-nick__label">내 닉네임</span>
+          <input class="start-nick__input" id="startNick" type="text" maxlength="10" autocomplete="nickname" enterkeyhint="done" placeholder="닉네임 (순위·배틀에 자동 사용)" aria-label="내 닉네임">
+        </label>
         <button class="btn btn--primary btn--start" id="btnStart" type="button">시작하기</button>
+        <button class="btn btn--battle" id="btnBattleStart" type="button">
+          <span aria-hidden="true">⚔️</span> 1:1 배틀 <small>친구와 점수 겨루기</small>
+        </button>
         <p class="start-best">내 최고 기록 <b id="startBest">0</b>점</p>
       </div>
     </section>
@@ -161,6 +189,102 @@
       </div>
     </section>
 
+    <!-- 1:1 배틀: 방 만들기 / 수락 대기 / 초대 수락 -->
+    <section class="screen screen--battle hidden" id="battleScreen" aria-hidden="true">
+      <div class="battle-card" role="dialog" aria-modal="true" aria-labelledby="battleTitle">
+        <header class="battle-card__head">
+          <h2 id="battleTitle"><span aria-hidden="true">⚔️</span> 1:1 배틀</h2>
+          <button class="btn btn--close" id="btnBattleClose" type="button">닫기</button>
+        </header>
+
+        <!-- 방 만들기 -->
+        <div class="battle-view" id="battleCreate">
+          <p class="battle-card__sub">같은 시간, 각자 판에서 점수 겨루기 · 진 사람이 내기 쏘기</p>
+
+          <label class="bfield">
+            <span class="bfield__label">내 닉네임</span>
+            <input class="bfield__input" id="battleNick" type="text" maxlength="10" autocomplete="nickname" enterkeyhint="done" placeholder="닉네임">
+          </label>
+
+          <p class="bfield__label">무슨 내기할까?</p>
+          <div class="chips" id="battleWagerChips">
+            <button class="chip is-on" type="button" data-wag="coffee">☕ 커피 내기</button>
+            <button class="chip" type="button" data-wag="meal">🍚 밥 내기</button>
+            <button class="chip" type="button" data-wag="dishes">🧽 설거지 내기</button>
+            <button class="chip" type="button" data-wag="custom">✏️ 직접 입력</button>
+          </div>
+          <input class="bfield__input bfield__input--custom hidden" id="battleWagerCustom" type="text" maxlength="16" placeholder="예: 편의점 아이스크림 내기">
+
+          <p class="bfield__label">대결 시간</p>
+          <div class="chips chips--dur" id="battleDurChips">
+            <button class="chip is-on" type="button" data-dur="120">⏱️ 2분 승부</button>
+            <button class="chip" type="button" data-dur="180">⏱️ 3분 승부</button>
+            <button class="chip" type="button" data-dur="0">🔥 끝장전</button>
+          </div>
+
+          <p class="battle-hint" id="battleCreateHint">방을 만들면 초대 링크가 생겨요</p>
+          <button class="btn btn--primary btn--battle-go" id="btnBattleCreate" type="button">배틀 방 만들기</button>
+        </div>
+
+        <!-- 상대 수락 대기 -->
+        <div class="battle-view hidden" id="battleWait">
+          <p class="battle-wait__title">상대방 수락 대기 중<span class="battle-dots" aria-hidden="true">···</span></p>
+          <p class="battle-summary" id="battleWaitSummary"></p>
+          <div class="battle-link">
+            <input class="battle-link__input" id="battleLink" type="text" readonly aria-label="초대 링크">
+            <button class="btn btn--ghost battle-link__btn" id="btnBattleCopyInvite" type="button">복사</button>
+          </div>
+          <p class="battle-hint2">링크를 받은 친구가 <b>OK! 배틀 시작</b>을 누르면 3·2·1 카운트다운 후 동시에 시작해요</p>
+          <button class="btn btn--ghost" id="btnBattleCancel" type="button">방 나가기</button>
+        </div>
+
+        <!-- 초대 수락 -->
+        <div class="battle-view hidden" id="battleAccept">
+          <p class="battle-accept__text" id="battleInviteText">친구가 배틀을 신청했어요!</p>
+          <p class="battle-summary" id="battleAcceptSummary"></p>
+          <label class="bfield">
+            <span class="bfield__label">내 닉네임</span>
+            <input class="bfield__input" id="battleGuestNick" type="text" maxlength="10" autocomplete="nickname" enterkeyhint="done" placeholder="닉네임">
+          </label>
+          <p class="battle-hint" id="battleAcceptHint">닉네임을 넣고 시작을 누르면 바로 대결!</p>
+          <button class="btn btn--primary btn--battle-go" id="btnBattleAccept" type="button">🔥 OK! 배틀 시작</button>
+          <button class="btn btn--ghost" id="btnBattleAcceptCancel" type="button">나가기</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 카운트다운 -->
+    <div class="battle-count hidden" id="battleCount" aria-hidden="true"><span id="battleCountNum">3</span></div>
+
+    <!-- 내 판이 먼저 끝났을 때 -->
+    <div class="battle-waiting-msg hidden" id="battleWaitingMsg">⏳ 결과 집계 중…</div>
+
+    <!-- 배틀 결과 -->
+    <section class="screen screen--battle-result hidden" id="battleResult" aria-hidden="true">
+      <div class="battle-result" role="dialog" aria-modal="true" aria-label="배틀 결과">
+        <p class="battle-result__ribbon" id="battleResultRibbon">승리!</p>
+        <p class="battle-result__line" id="battleResultLine"></p>
+        <div class="battle-result__scores">
+          <div class="brs brs--me">
+            <span>나</span>
+            <b id="brMyName">나</b>
+            <i id="brMyScore">0</i>
+          </div>
+          <span class="brs__vs">VS</span>
+          <div class="brs brs--opp">
+            <span>상대</span>
+            <b id="brOppName">상대</b>
+            <i id="brOppScore">0</i>
+          </div>
+        </div>
+        <div class="battle-result__btns">
+          <button class="btn btn--ghost" id="btnBattleCard" type="button">결과 카드 저장</button>
+        </div>
+        <button class="btn btn--primary" id="btnBattleRematch" type="button">다시 대결하기</button>
+        <button class="btn btn--ghost" id="btnBattleExit" type="button">그만하기</button>
+      </div>
+    </section>
+
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
   </main>
 
@@ -198,6 +322,7 @@
 <script src="art.js"></script>
 <script src="audio.js"></script>
 <script src="rank.js"></script>
+<script src="battle.js"></script>
 <script src="game.js"></script>
 </body>
 </html>

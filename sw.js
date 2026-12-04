@@ -1,5 +1,5 @@
 /* 야식 대통합! K-간식 합치기 — 서비스 워커 (오프라인 플레이) */
-const CACHE = 'ksnack-v3';
+const CACHE = 'ksnack-v4';
 const ASSETS = [
   './',
   './index.html',
@@ -7,6 +7,7 @@ const ASSETS = [
   './art.js',
   './audio.js',
   './rank.js',
+  './battle.js',
   './game.js',
   './matter.min.js',
   './manifest.json',

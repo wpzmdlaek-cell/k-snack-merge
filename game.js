@@ -73,6 +73,9 @@
     plays: 0
   };
 
+  // 1:1 배틀 진행 상태 (js/battle.js 가 startBattle 로 시작)
+  var battleCtx = null;
+
   var engine = Engine.create({ enableSleeping: true });
   engine.gravity.y = 1.1;
   engine.positionIterations = 8;
@@ -125,7 +128,8 @@
     best: 'ksnack.best',
     muted: 'ksnack.muted',
     seen: 'ksnack.seen',
-    plays: 'ksnack.plays'
+    plays: 'ksnack.plays',
+    nick: 'ksnack.nick'
   };
 
   function lsGet(k, d) {
@@ -149,6 +153,43 @@
     window.SFX.setMuted(muted);
     soundBtn.classList.toggle('is-muted', muted);
     soundBtn.setAttribute('aria-label', muted ? '소리 켜기' : '소리 끄기');
+  }
+
+  /* =======================================================================
+   *  닉네임 (시작 화면 → 순위 등록 · 1:1 배틀 공통)
+   * ===================================================================== */
+  var nickField = $('startNick');
+
+  function cleanNickInput(raw) {
+    var s = String(raw == null ? '' : raw).replace(/[^0-9A-Za-z\uAC00-\uD7A3\u3131-\u318E _.·\-]/g, '');
+    s = s.replace(/\s+/g, ' ').replace(/^[\s._·\-]+|[\s._·\-]+$/g, '');
+    return s.slice(0, 10);
+  }
+
+  function syncNickField() {
+    if (!nickField) return;
+    var saved = cleanNickInput(lsGet(LS.nick, ''));
+    if (document.activeElement === nickField) return;
+    if (nickField.value !== saved) nickField.value = saved;
+  }
+
+  function initNickField() {
+    if (!nickField) return;
+    syncNickField();
+    nickField.addEventListener('input', function () {
+      var v = cleanNickInput(nickField.value);
+      if (v !== nickField.value) nickField.value = v;
+      lsSet(LS.nick, v);
+    });
+    nickField.addEventListener('change', function () {
+      var v = cleanNickInput(nickField.value);
+      nickField.value = v;
+      lsSet(LS.nick, v);
+    });
+    nickField.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') { e.preventDefault(); nickField.blur(); }
+    });
+    window.addEventListener('focus', syncNickField);
   }
 
   function saveBest() { lsSet(LS.best, String(state.best)); }
@@ -225,6 +266,7 @@
     window.SFX.unlock();
     window.SFX.start();
     resetWorld();
+    syncNickField();
 
     state.phase = 'playing';
     state.score = 0;
@@ -254,8 +296,28 @@
     toast('같은 간식을 합쳐 왕통닭을 노려보세요!', 1900);
   }
 
-  function endGame() {
+  function endGame(reason) {
     if (state.phase !== 'playing') return;
+
+    // ---- 1:1 배틀: 일반 게임오버 화면 대신 배틀 모듈에 알린다 ----
+    if (battleCtx) {
+      if (battleCtx.ended) return;
+      battleCtx.ended = true;
+      state.phase = 'over';
+      state.aiming = false;
+      document.body.classList.remove('is-danger');
+      window.SFX.over();
+      updateHud(true);
+      if (window.KSnackBattle && window.KSnackBattle.onLocalEnd) {
+        window.KSnackBattle.onLocalEnd({
+          reason: reason === 'time' ? 'time' : 'overflow',
+          score: state.score,
+          bestTier: state.bestTier
+        });
+      }
+      return;
+    }
+
     state.phase = 'over';
     state.aiming = false;
     state.record = state.score > state.best && state.score > 0;
@@ -267,6 +329,61 @@
     else window.SFX.over();
     updateHud(true);
     setTimeout(showOverScreen, 620);
+  }
+
+  function startBattle(o) {
+    o = o || {};
+    if (document.getElementById('rankScreen')) {
+      var rk = document.getElementById('rankScreen');
+      rk.classList.add('hidden');
+    }
+    if (window.KSnackRank && window.KSnackRank.isOpen && window.KSnackRank.isOpen()) window.KSnackRank.close();
+    startGame();
+    var dur = Math.max(0, Math.round(Number(o.dur) || 0));
+    var startAt = Number(o.startAt) || Date.now();
+    battleCtx = { dur: dur, endAt: startAt + dur * 1000, ended: false };
+    state.dangerMs = 0;
+    document.body.classList.add('is-battle');
+    toast('⚔️ 1:1 배틀 시작!', 1500);
+  }
+
+  function stopBattle() {
+    battleCtx = null;
+    document.body.classList.remove('is-battle');
+  }
+
+  function toStart() {
+    stopBattle();
+    resetWorld();
+    state.phase = 'ready';
+    state.score = 0;
+    state.bestTier = 0;
+    state.combo = 0;
+    state.maxCombo = 0;
+    state.dangerMs = 0;
+    overScreen.classList.add('hidden');
+    dexScreen.classList.add('hidden');
+    var bs = document.getElementById('battleScreen');
+    if (bs) bs.classList.add('hidden');
+    startScreen.classList.remove('hidden');
+    state.currentTier = pickDropTier();
+    state.nextTier = pickDropTier();
+    updateHud(true);
+    drawHudArt();
+    syncNickField();
+  }
+
+  function battleInfo() {
+    if (!battleCtx) return { active: false };
+    var remain = battleCtx.dur > 0 ? Math.max(0, battleCtx.endAt - Date.now()) : 0;
+    return {
+      active: true,
+      dur: battleCtx.dur,
+      remain: remain,
+      ended: battleCtx.ended || state.phase !== 'playing',
+      score: state.score,
+      bestTier: state.bestTier
+    };
   }
 
   /* =======================================================================
@@ -907,9 +1024,13 @@
    * ===================================================================== */
   function isOverlayOpen() {
     var rank = document.getElementById('rankScreen');
+    var bScreen = document.getElementById('battleScreen');
+    var bResult = document.getElementById('battleResult');
     return !overScreen.classList.contains('hidden') ||
       !dexScreen.classList.contains('hidden') ||
-      (!!rank && !rank.classList.contains('hidden'));
+      (!!rank && !rank.classList.contains('hidden')) ||
+      (!!bScreen && !bScreen.classList.contains('hidden')) ||
+      (!!bResult && !bResult.classList.contains('hidden'));
   }
 
   function aimFromEvent(e) {
@@ -960,6 +1081,7 @@
 
   $('btnRestart').addEventListener('click', function () {
     window.SFX.click();
+    if (battleCtx) { toast('배틀 중에는 다시 시작할 수 없어요', 1400); return; }
     if (window.KSnackRank && window.KSnackRank.isOpen()) window.KSnackRank.close();
     if (state.phase === 'playing') { startGame(); toast('새로 시작!'); }
     else { startGame(); }
@@ -1394,6 +1516,11 @@
 
     if (state.phase === 'playing' && !isOverlayOpen()) stepPhysics(dt);
 
+    // 1:1 배틀: 제한시간 종료 판정
+    if (battleCtx && !battleCtx.ended && battleCtx.dur > 0 && state.phase === 'playing') {
+      if (Date.now() >= battleCtx.endAt) endGame('time');
+    }
+
     updateEffects(dt);
     updateDanger(dt);
     render(ts);
@@ -1404,6 +1531,7 @@
    * ===================================================================== */
   function init() {
     loadProfile();
+    initNickField();
     resize();
     mountAds();
     updateItems();
@@ -1437,6 +1565,10 @@
     dropAt: function (tier, x) { return dropTier(tier, x); },
     start: startGame,
     end: endGame,
+    startBattle: startBattle,
+    stopBattle: stopBattle,
+    toStart: toStart,
+    battleInfo: battleInfo,
     count: function () { return bodies.length; },
     tiers: function () { return bodies.map(function (b) { return b.plugin.tier; }); },
     size: function () { return { w: W, h: H, dangerY: dangerY, scale: scale }; }
