@@ -2,23 +2,23 @@
  *
  * 캐시 전략
  *  - HTML(navigate): 네트워크 우선 → 실패 시 캐시 (새 배포가 바로 반영된다)
- *  - 정적 자산: 캐시 우선. 자산 URL 에는 ?v=N 버전이 붙어 있어(예: game.js?v=7)
+ *  - 정적 자산: 캐시 우선. 자산 URL 에는 ?v=N 버전이 붙어 있어(예: game.js?v=8)
  *    버전을 올리면 이전 캐시와 키가 달라져 자동으로 새 파일을 받아온다.
  *    ⚠️ ignoreSearch 로 검색하면 ?v=4 같은 예전 캐시가 다시 잡히므로 쓰지 않는다.
  */
-const VERSION = '7';
-const CACHE = 'ksnack-v7';
+const VERSION = '8';
+const CACHE = 'ksnack-v8';
 const ASSETS = [
   './',
   './index.html',
-  './style.css?v=7',
-  './art.js?v=7',
-  './audio.js?v=7',
-  './rank.js?v=7',
-  './battle.js?v=7',
-  './game.js?v=7',
-  './matter.min.js?v=7',
-  './manifest.json?v=7',
+  './style.css?v=8',
+  './art.js?v=8',
+  './audio.js?v=8',
+  './rank.js?v=8',
+  './battle.js?v=8',
+  './game.js?v=8',
+  './matter.min.js?v=8',
+  './manifest.json?v=8',
   './jua-korean.woff2',
   './jua-latin.woff2',
   './icon-192.png',

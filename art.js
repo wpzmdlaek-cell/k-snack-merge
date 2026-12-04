@@ -1116,11 +1116,33 @@
     return c;
   }
 
+  /* v8: 물리 충돌 원(r)과 실제 그림 크기를 맞춘다.
+   *  - 100단위 그림 상자에서 실제 그림이 차지하는 크기를 측정한 값(아래 주석)에 맞춰
+   *    가로/세로 배율을 따로 준다. 충돌 원보다 그림이 작아 간식 사이가 떠 보이던 문제 보정.
+   *  - 원형 간식(경단·호떡·떡볶이·김밥)은 이미 원에 꽉 차 있어 1.0 그대로.
+   *  - 납작한 간식(붕어빵·만두·어묵꼬치·핫도그)은 세로로, 홀쭉한 간식(치킨·왕통닭)은 가로로
+   *    키워 실루엣이 충돌 원에 닿게 한다. (최대 25% 이내 보정) */
+  var VISUAL_FIT = [
+    [1.05, 1.08],  // 0 별사탕      191x183
+    [1.00, 1.00],  // 1 경단        198x198
+    [1.02, 1.25],  // 2 미니붕어빵  195x133
+    [1.08, 1.20],  // 3 군만두      185x161
+    [1.00, 1.00],  // 4 호떡        199x193
+    [1.01, 1.22],  // 5 어묵꼬치    197x141
+    [1.00, 1.00],  // 6 떡볶이      197x196
+    [1.04, 1.25],  // 7 핫도그      191x134
+    [1.00, 1.00],  // 8 김밥        196x196
+    [1.12, 1.00],  // 9 후라이드 치킨 162x194
+    [1.10, 1.00]   // 10 황금 왕통닭 173x195
+  ];
+
   function drawSprite(ctx, tier, x, y, r, angle) {
     var sp = sprite(tier);
+    var f = VISUAL_FIT[tier] || [1, 1];
     ctx.save();
     ctx.translate(x, y);
     if (angle) ctx.rotate(angle);
+    ctx.scale(f[0], f[1]);
     ctx.drawImage(sp, -r, -r, r * 2, r * 2);
     ctx.restore();
   }
@@ -1135,7 +1157,9 @@
     var ctx = canvas.getContext('2d');
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     var sp = sprite(tier);
-    ctx.drawImage(sp, 0, 0, canvas.width, canvas.height);
+    var f = VISUAL_FIT[tier] || [1, 1];
+    var dw = canvas.width * f[0], dh = canvas.height * f[1];
+    ctx.drawImage(sp, (canvas.width - dw) / 2, (canvas.height - dh) / 2, dw, dh);
     return canvas;
   }
 

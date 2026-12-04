@@ -76,7 +76,8 @@
   // 1:1 배틀 진행 상태 (js/battle.js 가 startBattle 로 시작)
   var battleCtx = null;
 
-  var engine = Engine.create({ enableSleeping: true });
+  // v8: 벽면에 닿은 간식이 마찰로 멈춰 허공에 잠드는 현상을 막기 위해 수면 비활성화
+  var engine = Engine.create({ enableSleeping: false });
   engine.gravity.y = 1.1;
   engine.positionIterations = 8;
   engine.velocityIterations = 6;
@@ -232,12 +233,20 @@
   function buildWalls() {
     if (walls.length) World.remove(engine.world, walls);
     var t = 80, pad = CONFIG.pad;
-    var opt = { isStatic: true, restitution: 0.05, friction: 0.6, frictionStatic: 1 };
+    // v8: 좌우 벽은 마찰 0 — 벽에 닿은 간식이 허공에 달라붙지 않고 바닥까지 미끄러져 내려온다
+    var wallOpt = { isStatic: true, restitution: 0.05, friction: 0, frictionStatic: 0 };
+    // 바닥은 쌓임이 유지되도록 마찰 유지
+    var floorOpt = { isStatic: true, restitution: 0.05, friction: 0.5, frictionStatic: 0.7 };
     walls = [
-      Bodies.rectangle(pad - t / 2, H / 2, t, H * 3, opt),
-      Bodies.rectangle(W - pad + t / 2, H / 2, t, H * 3, opt),
-      Bodies.rectangle(W / 2, H - pad + t / 2, W * 3, t, opt)
+      Bodies.rectangle(pad - t / 2, H / 2, t, H * 3, wallOpt),
+      Bodies.rectangle(W - pad + t / 2, H / 2, t, H * 3, wallOpt),
+      Bodies.rectangle(W / 2, H - pad + t / 2, W * 3, t, floorOpt)
     ];
+    // 주의: Matter 0.19 는 정적 바디의 friction 을 생성 시 1 로 고정한다.
+    // 옵션값이 무시되므로 생성 후 직접 지정해야 좌우 벽 마찰이 0 이 된다.
+    Body.set(walls[0], 'friction', 0);
+    Body.set(walls[1], 'friction', 0);
+    Body.set(walls[2], 'friction', 0.5);
     World.add(engine.world, walls);
   }
 
@@ -1565,7 +1574,7 @@
     // PWA (버전 쿼리로 예전 캐시를 확실히 교체)
     if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
       window.addEventListener('load', function () {
-        navigator.serviceWorker.register('sw.js?v=7', { updateViaCache: 'none' }).then(function (reg) {
+        navigator.serviceWorker.register('sw.js?v=8', { updateViaCache: 'none' }).then(function (reg) {
           if (reg && reg.update) reg.update().catch(function () {});
           window.__KSNACK_SW = reg;
         }).catch(function () {});
@@ -1582,7 +1591,7 @@
   }
 
   /* 디버그/테스트 훅 */
-  window.KSNACK_GAME_BUILD = 'v7';
+  window.KSNACK_GAME_BUILD = 'v8';
   window.__KSNACK = {
     state: state,
     toast: toast,
@@ -1595,6 +1604,20 @@
     battleInfo: battleInfo,
     count: function () { return bodies.length; },
     tiers: function () { return bodies.map(function (b) { return b.plugin.tier; }); },
+    inspect: function () {
+      return bodies.map(function (b) {
+        return {
+          tier: b.plugin.tier, x: b.position.x, y: b.position.y, r: b.circleRadius || 0,
+          speed: Math.sqrt(b.velocity.x * b.velocity.x + b.velocity.y * b.velocity.y),
+          sleeping: !!b.isSleeping
+        };
+      });
+    },
+    wallsInfo: function () {
+      return walls.map(function (w) {
+        return { friction: w.friction, frictionStatic: w.frictionStatic, y: w.position.y };
+      });
+    },
     size: function () { return { w: W, h: H, dangerY: dangerY, scale: scale }; }
   };
 
