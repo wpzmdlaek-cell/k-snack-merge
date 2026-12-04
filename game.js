@@ -1565,7 +1565,7 @@
     // PWA (버전 쿼리로 예전 캐시를 확실히 교체)
     if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
       window.addEventListener('load', function () {
-        navigator.serviceWorker.register('sw.js?v=6', { updateViaCache: 'none' }).then(function (reg) {
+        navigator.serviceWorker.register('sw.js?v=7', { updateViaCache: 'none' }).then(function (reg) {
           if (reg && reg.update) reg.update().catch(function () {});
           window.__KSNACK_SW = reg;
         }).catch(function () {});
@@ -1582,7 +1582,7 @@
   }
 
   /* 디버그/테스트 훅 */
-  window.KSNACK_GAME_BUILD = 'v6';
+  window.KSNACK_GAME_BUILD = 'v7';
   window.__KSNACK = {
     state: state,
     toast: toast,

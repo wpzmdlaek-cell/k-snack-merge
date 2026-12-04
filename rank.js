@@ -371,11 +371,16 @@
     if (el.auto) el.auto.classList.add('hidden');
   }
 
-  /** 자동 등록 결과 → 모달 배지 문구 */
-  function autoMessage(res, score) {
+  /** 자동 등록 결과 → 모달 배지 문구 (simple: 배틀처럼 순위 숫자를 빼고 알릴 때) */
+  function autoMessage(res, score, simple) {
     if (res && res.ok) {
       if (res.improved) {
-        return { kind: 'done', text: '🏆 실시간 순위 ' + res.rank + '위에 자동 등록됐어요!' };
+        return {
+          kind: 'done',
+          text: simple
+            ? '🏆 실시간 순위표에 자동 등록됐어요'
+            : '🏆 실시간 순위 ' + res.rank + '위에 자동 등록됐어요!'
+        };
       }
       var best = Math.round(Number(res.best && res.best.s != null ? res.best.s : score)) || 0;
       return { kind: 'keep', text: '📌 내 최고 기록(' + fmtScore(best) + '점)이 순위표에 유지 중이에요' };

@@ -1052,7 +1052,7 @@
 
     api.autoSubmit(nick, myScore, num(r && r.myTier)).then(function (res) {
       if (seq !== rankNoteSeq) return;
-      var m = api.autoMessage ? api.autoMessage(res, myScore) : null;
+      var m = api.autoMessage ? api.autoMessage(res, myScore, true) : null;
       if (!m) { note.classList.add('hidden'); return; }
       note.textContent = m.text;
       note.className = 'battle-rank-note is-' + m.kind;
@@ -1419,7 +1419,7 @@
     }
   }
 
-  global.KSNACK_BATTLE_BUILD = 'v6';
+  global.KSNACK_BATTLE_BUILD = 'v7';
 
   var api = {
     open: openPanel,
