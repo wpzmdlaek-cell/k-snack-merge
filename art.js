@@ -9,7 +9,7 @@
 
   var TAU = Math.PI * 2;
   var SPR = 256;          // 스프라이트 해상도 (이미지 원본과 동일)
-  var BUILD = '12';       // 자산 캐시 버스팅 (?v=12)
+  var BUILD = '13';       // 자산 캐시 버스팅 (?v=13)
   var BASE = 'assets/snack_';
 
   var SNACKS = [

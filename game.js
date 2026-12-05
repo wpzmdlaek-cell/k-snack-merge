@@ -1264,6 +1264,16 @@
     }
   }
 
+  /* 일러스트 11장이 모두 준비되면 콜백 (최대 12초) */
+  function whenArtReady(fn) {
+    var tries = 0;
+    (function tick() {
+      if (window.SnackArt && window.SnackArt.ready() >= 11) { fn(); return; }
+      if (++tries > 60) return;
+      setTimeout(tick, 200);
+    })();
+  }
+
   function drawStartArt() {
     var cv = $('startArt');
     var w = 440, h = 400;
@@ -1607,6 +1617,12 @@
     state.nextTier = pickDropTier();
     drawHudArt();
     drawStartArt();
+    // 일러스트는 비동기로 도착한다. 늦게 오면 처음 그린 폴백을 실제 야식 그림으로 다시 그린다.
+    whenArtReady(function () {
+      drawHudArt();
+      drawStartArt();
+      if (state.phase === 'over') showOverScreen();
+    });
 
     if ('ResizeObserver' in window) {
       var ro = new ResizeObserver(function () { resize(); });
@@ -1618,7 +1634,7 @@
     // PWA (버전 쿼리로 예전 캐시를 확실히 교체)
     if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
       window.addEventListener('load', function () {
-        navigator.serviceWorker.register('sw.js?v=12', { updateViaCache: 'none' }).then(function (reg) {
+        navigator.serviceWorker.register('sw.js?v=13', { updateViaCache: 'none' }).then(function (reg) {
           if (reg && reg.update) reg.update().catch(function () {});
           window.__KSNACK_SW = reg;
         }).catch(function () {});
@@ -1635,7 +1651,7 @@
   }
 
   /* 디버그/테스트 훅 */
-  window.KSNACK_GAME_BUILD = 'v12';
+  window.KSNACK_GAME_BUILD = 'v13';
   window.__KSNACK = {
     state: state,
     toast: toast,
