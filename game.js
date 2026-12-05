@@ -1083,7 +1083,7 @@
     if (cv.width !== px) { cv.width = px; cv.height = px; }
     var c = cv.getContext('2d');
     c.clearRect(0, 0, px, px);
-    c.drawImage(window.SnackArt.sprite(tier), px * 0.03, px * 0.03, px * 0.94, px * 0.94);
+    c.drawImage(window.SnackArt.sprite(tier), 0, 0, px, px);
   }
 
   /* =======================================================================
@@ -1618,7 +1618,7 @@
     // PWA (버전 쿼리로 예전 캐시를 확실히 교체)
     if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
       window.addEventListener('load', function () {
-        navigator.serviceWorker.register('sw.js?v=11', { updateViaCache: 'none' }).then(function (reg) {
+        navigator.serviceWorker.register('sw.js?v=12', { updateViaCache: 'none' }).then(function (reg) {
           if (reg && reg.update) reg.update().catch(function () {});
           window.__KSNACK_SW = reg;
         }).catch(function () {});
@@ -1635,7 +1635,7 @@
   }
 
   /* 디버그/테스트 훅 */
-  window.KSNACK_GAME_BUILD = 'v11';
+  window.KSNACK_GAME_BUILD = 'v12';
   window.__KSNACK = {
     state: state,
     toast: toast,
