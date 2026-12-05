@@ -45,8 +45,10 @@
   var toastEl = $('toast');
   var bombBtn = $('btnBomb');
   var shakeBtn = $('btnShake');
+  var pickBtn = $('btnPick');
   var bombCount = $('bombCount');
   var shakeCount = $('shakeCount');
+  var pickCount = $('pickCount');
   var soundBtn = $('btnSound');
 
   /* =======================================================================
@@ -67,6 +69,7 @@
     lastMergeAt: -99999,
     bombs: 1,
     shakes: 1,
+    picks: 1,
     record: false,
     dangerMs: 0,
     seen: {},
@@ -272,6 +275,17 @@
   }
 
   function startGame() {
+    if (!battleCtx && !startScreen.classList.contains('hidden')) {
+      var curNick = cleanNickInput((nickField && nickField.value) ? nickField.value : lsGet(LS.nick, ''));
+      if (!curNick) {
+        if (nickField) {
+          nickField.focus();
+        }
+        toast('닉네임을 먼저 입력해 주세요! (최초 1회)', 1800);
+        return;
+      }
+      lsSet(LS.nick, curNick);
+    }
     window.SFX.unlock();
     window.SFX.start();
     window.SFX.bgm.start();          // v9: 첫 터치(게임 시작)에서 BGM 즉시 시작
@@ -287,6 +301,7 @@
     state.lastMergeAt = -99999;
     state.bombs = 1;
     state.shakes = 1;
+    state.picks = 1;
     state.aiming = false;
     state.canDropAt = 0;
     state.record = false;
@@ -615,13 +630,38 @@
     toast('통을 흔들어 간식을 뒤섞었어요!');
   }
 
+  function usePick() {
+    if (state.phase !== 'playing' || state.picks <= 0) return;
+    var candidates = bodies.filter(function (b) { return !b.plugin.merged; });
+    if (!candidates.length) { toast('먹어치울 간식이 없어요'); return; }
+
+    var target = candidates[Math.floor(Math.random() * candidates.length)];
+    state.picks -= 1;
+    updateItems();
+    if (window.SFX.merge) window.SFX.merge(Math.min(target.plugin.tier + 2, 10));
+    buzz([0, 24, 30, 24]);
+    shake(7, 220);
+
+    var name = SNACKS[target.plugin.tier] ? SNACKS[target.plugin.tier].name : '간식';
+    spawnBurst(target.position.x, target.position.y, SNACKS[target.plugin.tier].color, 18, 1.35);
+    addFloater(target.position.x, target.position.y - 12, '한입 쏙!', '#F59E0B', 24);
+    removeBody(target);
+    for (var i = 0; i < bodies.length; i++) {
+      Sleeping.set(bodies[i], false);
+    }
+    toast(name + ' 1개를 한입 쏙 먹어치웠어요!');
+  }
+
   function updateItems() {
     bombCount.textContent = state.bombs;
     shakeCount.textContent = state.shakes;
+    if (pickCount) pickCount.textContent = state.picks;
     bombBtn.classList.toggle('is-used', state.bombs <= 0);
     shakeBtn.classList.toggle('is-used', state.shakes <= 0);
+    if (pickBtn) pickBtn.classList.toggle('is-used', state.picks <= 0);
     bombBtn.setAttribute('aria-disabled', state.bombs <= 0 ? 'true' : 'false');
     shakeBtn.setAttribute('aria-disabled', state.shakes <= 0 ? 'true' : 'false');
+    if (pickBtn) pickBtn.setAttribute('aria-disabled', state.picks <= 0 ? 'true' : 'false');
   }
 
   /* =======================================================================
@@ -1169,6 +1209,7 @@
 
   bombBtn.addEventListener('click', useBomb);
   shakeBtn.addEventListener('click', useShake);
+  if (pickBtn) pickBtn.addEventListener('click', usePick);
 
   $('btnSaveCard').addEventListener('click', saveResultCard);
   $('btnShare').addEventListener('click', copyChallenge);
