@@ -511,7 +511,7 @@ body.is-danger .warn-badge {
 .dex-card {
   width: 100%;
   max-width: 350px;
-  max-height: 82%;
+  max-height: 90%;
   background: var(--white);
   border: 2px solid #FFE3C0;
   border-radius: 24px;
