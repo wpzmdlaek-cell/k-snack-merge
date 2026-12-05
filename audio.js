@@ -1,6 +1,8 @@
 /*!
  * 야식 대통합! — Web Audio 효과음 + 신디사이저 BGM (외부 오디오 파일 없이 합성)
  * v9: 첫 터치 이후 무한 루프 배경음 — 따뜻한 마림바/칼림바 톤 + 통통 튀는 베이스 + 가벼운 퍼커션
+ * v10: 합쳐질 때 야식 이름을 부르는 보이스(v_1~v_10.mp3)를 미리 디코딩해 두고 즉시 재생
+ *      — 겹치면 직전 보이스를 페이드아웃, BGM은 잠깐 숨 고르기, 음소거 시 함께 꺼짐
  */
 (function (global) {
   'use strict';
@@ -14,6 +16,19 @@
   var analyser = null;
   var noiseBuf = null;
   var muted = false;
+
+  /* v10 — 합체 보이스 상태 */
+  var VOICE_FILES = 10;
+  var VOICE_VOL = 0.95;
+  var VOICE_TRIES = 2;
+  var voiceBus = null;
+  var bgmDuck = null;
+  var voiceBufs = [];
+  var voiceTries = [];
+  var voiceCur = null;
+  var voiceLoadStarted = false;
+  var voicePlayCount = 0;
+  var voiceLog = [];
 
   var MASTER_VOL = 0.5;      // 전체 볼륨
   var BGM_BASE = 0.36;       // BGM 버스 기본 게인(효과음보다 한 톤 낮게)
@@ -59,9 +74,19 @@
         bgmTone.Q.value = 0.4;
         bgmTone.connect(master);
 
+        // BGM 보이스 덕킹용 게인(보이스가 나오는 동안만 낮춘다)
+        bgmDuck = ctx.createGain();
+        bgmDuck.gain.value = 1;
+        bgmDuck.connect(bgmTone);
+
         bgmBus = ctx.createGain();
         bgmBus.gain.value = 0;
-        bgmBus.connect(bgmTone);
+        bgmBus.connect(bgmDuck);
+
+        // v10 보이스 버스: 효과음·BGM과 따로 마스터로 (음소거는 마스터가 함께 처리)
+        voiceBus = ctx.createGain();
+        voiceBus.gain.value = 1;
+        voiceBus.connect(master);
       } catch (e) {
         ctx = null;
         return false;
@@ -426,21 +451,181 @@
   /* 백그라운드로 내려가면 BGM 정지, 돌아오면 재개 (배터리·데이터 배려) */
   if (global.document && global.document.addEventListener) {
     global.document.addEventListener('visibilitychange', function () {
-      if (global.document.hidden) BGM.pause();
+      if (global.document.hidden) { BGM.pause(); stopVoice(0.03); }
       else BGM.resume();
     });
   }
 
+  /* =======================================================================
+   *  v10 — 합체 보이스 (야식 이름 부르기)
+   *  · 첫 터치에서 v_1.mp3 ~ v_10.mp3 를 받아 AudioBuffer 로 미리 디코딩
+   *  · 합쳐지는 순간 decode 없이 바로 재생(지연 0), 앞뒤 무음은 재생 오프셋으로 건너뜀
+   *  · 연쇄 콤보로 겹치면 직전 보이스를 35ms 페이드아웃, 80ms 안에 동시 발생하면 높은 단계 우선
+   * ===================================================================== */
+  var VOICE_NAMES = [null,
+    '경단', '미니붕어빵', '군만두', '호떡', '어묵꼬치',
+    '떡볶이', '핫도그', '김밥', '후라이드 치킨', '황금 왕통닭'];
+
+  function trimLog() {
+    if (voiceLog.length > 40) voiceLog.splice(0, voiceLog.length - 40);
+  }
+
+  // 앞쪽 무음(최대 120ms)을 찾아 재생 시작점을 앞당긴다
+  function firstAudible(buf) {
+    try {
+      var d = buf.getChannelData(0);
+      var limit = Math.min(d.length - 1, Math.floor(buf.sampleRate * 0.12));
+      var i = 0;
+      while (i < limit && Math.abs(d[i]) < 0.005) i++;
+      return i / buf.sampleRate;
+    } catch (e) { return 0; }
+  }
+
+  function loadVoice(tier) {
+    if (voiceBufs[tier] || !ctx || !global.fetch) return;
+    if ((voiceTries[tier] || 0) >= VOICE_TRIES) return;
+    voiceTries[tier] = (voiceTries[tier] || 0) + 1;
+    var t0 = global.performance ? global.performance.now() : 0;
+    fetch('./v_' + tier + '.mp3')
+      .then(function (r) {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.arrayBuffer();
+      })
+      .then(function (ab) {
+        if (!ctx) throw new Error('no ctx');
+        return new Promise(function (res, rej) {
+          try {
+            var p = ctx.decodeAudioData(ab, res, function () { rej(new Error('decode')); });
+            if (p && p.then) p.then(res, rej);
+          } catch (e) { rej(e); }
+        });
+      })
+      .then(function (buf) {
+        voiceBufs[tier] = { buffer: buf, offset: firstAudible(buf) };
+        voiceLog.push({
+          ev: 'loaded', tier: tier,
+          ms: Math.round((global.performance ? global.performance.now() : 0) - t0)
+        });
+        trimLog();
+      })
+      .catch(function () {
+        voiceLog.push({ ev: 'loadfail', tier: tier });
+        trimLog();
+        if (!voiceBufs[tier]) {
+          setTimeout(function () { if (!voiceBufs[tier] && !muted) loadVoice(tier); }, 1400);
+        }
+      });
+  }
+
+  function loadVoices() {
+    if (voiceLoadStarted || muted) return;
+    if (!ensure() || !ctx || !global.fetch) return;
+    voiceLoadStarted = true;
+    for (var t = 1; t <= VOICE_FILES; t++) loadVoice(t);
+  }
+
+  function stopVoice(fade) {
+    if (!voiceCur || !ctx) return;
+    var v = voiceCur;
+    var now = ctx.currentTime;
+    voiceCur = null;
+    var f = Math.max(0.015, fade || 0.04);
+    try {
+      v.gain.gain.cancelScheduledValues(now);
+      v.gain.gain.setValueAtTime(Math.max(0.0001, v.gain.gain.value), now);
+      v.gain.gain.linearRampToValueAtTime(0.0001, now + f);
+      v.src.stop(now + f + 0.01);
+    } catch (e) {
+      try { v.src.stop(); } catch (e2) {}
+    }
+  }
+
+  // 보이스가 나오는 동안 BGM을 낮췄다가 부드럽게 되돌린다
+  function duckBgm(dur) {
+    if (!ctx || !bgmDuck) return;
+    var now = ctx.currentTime;
+    var g = bgmDuck.gain;
+    var hold = Math.max(0.2, dur || 0.4);
+    try {
+      g.cancelScheduledValues(now);
+      g.setValueAtTime(g.value, now);
+      g.linearRampToValueAtTime(0.32, now + 0.05);
+      g.setValueAtTime(0.32, now + hold + 0.05);
+      g.linearRampToValueAtTime(1, now + hold + 0.45);
+    } catch (e) {}
+  }
+
+  function playVoice(tier) {
+    tier = Math.max(1, Math.min(VOICE_FILES, tier | 0));
+    if (muted) {
+      voiceLog.push({ ev: 'muted', tier: tier });
+      trimLog();
+      return false;
+    }
+    if (!ensure() || !ctx || !voiceBus) return false;
+    var v = voiceBufs[tier];
+    if (!v) {
+      // 아직 준비 전 → 받아만 두고, 다음 합체부터 들린다
+      loadVoices();
+      loadVoice(tier);
+      return false;
+    }
+    var now = ctx.currentTime;
+    if (voiceCur) {
+      var since = (now - voiceCur.startedAt) * 1000;
+      if (since < 80 && tier <= voiceCur.tier) {
+        voiceLog.push({ ev: 'skip', tier: tier, over: voiceCur.tier });
+        trimLog();
+        return false;
+      }
+      stopVoice(0.035);
+    }
+
+    var src = ctx.createBufferSource();
+    src.buffer = v.buffer;
+    var g = ctx.createGain();
+    var vol = VOICE_VOL * (tier >= 9 ? 1.08 : 1);
+    var at = now + 0.004;
+    g.gain.setValueAtTime(0.0001, at);
+    g.gain.exponentialRampToValueAtTime(vol, at + 0.012);
+    src.connect(g);
+    g.connect(voiceBus);
+    src.start(at, v.offset || 0);
+
+    var dur = Math.max(0.12, v.buffer.duration - (v.offset || 0));
+    try {
+      if (dur > 0.08) {
+        g.gain.setValueAtTime(vol, at + dur - 0.03);
+        g.gain.linearRampToValueAtTime(0.0001, at + dur);
+      }
+    } catch (e) {}
+
+    var cur = { src: src, gain: g, tier: tier, startedAt: now, dur: dur };
+    var me = cur;
+    voiceCur = cur;
+    src.onended = function () { if (voiceCur === me) voiceCur = null; };
+    voicePlayCount++;
+    voiceLog.push({
+      ev: 'play', tier: tier, name: VOICE_NAMES[tier],
+      at: +now.toFixed(3), dur: +dur.toFixed(2)
+    });
+    trimLog();
+    duckBgm(dur);
+    return true;
+  }
+
   var API = {
-    unlock: function () { ensure(); },
+    unlock: function () { ensure(); loadVoices(); },
     setMuted: function (m) {
       muted = !!m;
       if (muted) {
+        stopVoice(0.02);
         if (master) { try { master.gain.value = 0; } catch (e) {} }
         BGM.pause();
       } else {
         if (master) { try { master.gain.value = MASTER_VOL; } catch (e) {} }
         BGM.resume();
+        loadVoices();
       }
     },
     isMuted: function () { return muted; },
@@ -463,6 +648,30 @@
     },
     isBgmPlaying: function () { return BGM.state().playing; },
 
+    /* v10 — 야식 이름 부르는 보이스 */
+    voice: playVoice,
+    voiceNames: VOICE_NAMES,
+    preloadVoices: loadVoices,
+    voiceState: function () {
+      var loaded = 0;
+      for (var i = 1; i <= VOICE_FILES; i++) if (voiceBufs[i]) loaded++;
+      var last = null;
+      for (var j = voiceLog.length - 1; j >= 0; j--) {
+        if (voiceLog[j].ev === 'play') { last = voiceLog[j]; break; }
+      }
+      return {
+        total: VOICE_FILES,
+        loaded: loaded,
+        count: voicePlayCount,
+        playing: voiceCur ? voiceCur.tier : 0,
+        last: last,
+        muted: muted,
+        offsets: voiceBufs.map(function (b) { return b ? +b.offset.toFixed(3) : null; }),
+        log: voiceLog.slice(-16)
+      };
+    },
+    voiceLog: function () { return voiceLog.slice(); },
+
     drop: function () {
       tone(180, { type: 'sine', to: 96, dur: 0.14, gain: 0.16 });
       noise({ dur: 0.08, freq: 900, gain: 0.05 });
@@ -471,17 +680,18 @@
     merge: function (combo, tier) {
       var idx = Math.min(PENTA.length - 1, Math.max(0, (combo || 1) - 1) + Math.min(3, Math.floor((tier || 0) / 4)));
       var f = note(PENTA[idx]);
-      tone(f, { type: 'triangle', dur: 0.26, gain: 0.26 });
-      tone(f * 2, { type: 'sine', dur: 0.14, gain: 0.1, delay: 0.01 });
-      tone(f * 1.5, { type: 'sine', dur: 0.18, gain: 0.07, delay: 0.04 });
+      tone(f, { type: 'triangle', dur: 0.26, gain: 0.19 });
+      tone(f * 2, { type: 'sine', dur: 0.14, gain: 0.075, delay: 0.01 });
+      tone(f * 1.5, { type: 'sine', dur: 0.18, gain: 0.05, delay: 0.04 });
       noise({ dur: 0.06, freq: 2600, gain: 0.04 });
     },
 
     bigMerge: function () {
+      // v10: 같은 순간 나오는 보이스가 묻히지 않게 살짝 낮춘다
       var f = note(19);
-      tone(f, { type: 'triangle', dur: 0.5, gain: 0.22 });
-      tone(f * 1.25, { type: 'sine', dur: 0.6, gain: 0.12, delay: 0.06 });
-      tone(f * 1.5, { type: 'sine', dur: 0.7, gain: 0.1, delay: 0.12 });
+      tone(f, { type: 'triangle', dur: 0.5, gain: 0.15 });
+      tone(f * 1.25, { type: 'sine', dur: 0.6, gain: 0.085, delay: 0.06 });
+      tone(f * 1.5, { type: 'sine', dur: 0.7, gain: 0.07, delay: 0.12 });
     },
 
     bomb: function () {

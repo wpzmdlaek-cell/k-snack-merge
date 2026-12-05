@@ -554,6 +554,7 @@
 
     if (nt >= 9) window.SFX.bigMerge();
     else window.SFX.merge(combo, nt);
+    if (window.SFX.voice) window.SFX.voice(nt);   // v10: 합쳐진 야식 이름을 부른다
     buzz(combo >= 2 ? [0, 14, 24, 14] : 12);
 
     shake(Math.min(9, 2 + nt * 0.7), 220);
@@ -1578,7 +1579,7 @@
     // PWA (버전 쿼리로 예전 캐시를 확실히 교체)
     if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
       window.addEventListener('load', function () {
-        navigator.serviceWorker.register('sw.js?v=9', { updateViaCache: 'none' }).then(function (reg) {
+        navigator.serviceWorker.register('sw.js?v=10', { updateViaCache: 'none' }).then(function (reg) {
           if (reg && reg.update) reg.update().catch(function () {});
           window.__KSNACK_SW = reg;
         }).catch(function () {});
@@ -1595,7 +1596,7 @@
   }
 
   /* 디버그/테스트 훅 */
-  window.KSNACK_GAME_BUILD = 'v9';
+  window.KSNACK_GAME_BUILD = 'v10';
   window.__KSNACK = {
     state: state,
     toast: toast,
