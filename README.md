@@ -124,8 +124,8 @@ var API = {
 네이버 인앱 브라우저처럼 캐시가 오래 남는 환경에서는 HTML 만 새로 받고 `style.css`/`game.js` 는
 예전 파일이 남아 화면이 깨질 수 있다. 그래서 세 곳을 같은 버전 번호로 맞춘다.
 
-1. `index.html` 의 링크·스크립트 쿼리스트링 (`style.css?v=9`, `game.js?v=9` …) 과 `window.KSNACK_BUILD`
-2. `sw.js` 의 `CACHE = 'ksnack-v9'`, `ASSETS` 의 `?v=9`, 등록 시 `sw.js?v=9`
+1. `index.html` 의 링크·스크립트 쿼리스트링 (`style.css?v=10`, `game.js?v=10` …) 과 `window.KSNACK_BUILD`
+2. `sw.js` 의 `CACHE = 'ksnack-v10'`, `ASSETS` 의 `?v=10`, 등록 시 `sw.js?v=10`
 3. `js/game.js`·`js/battle.js` 의 `KSNACK_GAME_BUILD` / `KSNACK_BATTLE_BUILD`
 
 버전이 어긋나면 페이지가 스스로 감지해 "새 버전이 준비됐어요 → 새로고침" 배너를 띄우고,
