@@ -678,7 +678,7 @@
     var box = document.getElementById('overRankList');
     if (!box) return;
     box.innerHTML = '<div class="over-rank-empty">순위 불러오는 중…</div>';
-    fetchBoard().then(function (board) {
+    readBoard().then(function (board) {
       var rows = (board && board.s) ? board.s.slice(0, 5) : [];
       if (!rows.length) {
         box.innerHTML = '<div class="over-rank-empty">아직 등록된 순위가 없어요</div>';

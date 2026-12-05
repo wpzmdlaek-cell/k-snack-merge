@@ -9,7 +9,7 @@
 
   var TAU = Math.PI * 2;
   var SPR = 256;          // 스프라이트 해상도 (이미지 원본과 동일)
-  var BUILD = '15';       // 자산 캐시 버스팅 (?v=15)
+  var BUILD = '16';       // 자산 캐시 버스팅 (?v=16)
   var BASE = 'assets/snack_';
 
   var SNACKS = [
@@ -111,6 +111,24 @@
     return canvas;
   }
 
+  var EATER = { open: null, chew: null, openOk: false, chewOk: false };
+  (function loadEater() {
+    var im1 = new Image();
+    im1.onload = function () { EATER.openOk = true; };
+    im1.src = 'assets/eater_open.webp?v=' + BUILD;
+    EATER.open = im1;
+    var im2 = new Image();
+    im2.onload = function () { EATER.chewOk = true; };
+    im2.src = 'assets/eater_chew.webp?v=' + BUILD;
+    EATER.chew = im2;
+  })();
+
+  function eater(chewing) {
+    if (chewing && EATER.chewOk) return EATER.chew;
+    if (!chewing && EATER.openOk) return EATER.open;
+    return null;
+  }
+
   preload();
 
   global.SNACKS = SNACKS;
@@ -118,6 +136,7 @@
     SNACKS: SNACKS,
     sprite: sprite,
     drawSprite: drawSprite,
+    eater: eater,
     paint: paint,
     ready: function () { return readyCount; },
     srcFor: srcFor,
