@@ -275,6 +275,7 @@
     window.SFX.unlock();
     window.SFX.start();
     window.SFX.bgm.start();          // v9: 첫 터치(게임 시작)에서 BGM 즉시 시작
+    clearDangerSound();              // v11: 새 판은 평소 템포로 출발
     resetWorld();
     syncNickField();
 
@@ -308,6 +309,7 @@
 
   function endGame(reason) {
     if (state.phase !== 'playing') return;
+    clearDangerSound();              // v11: 끝나면 긴장감을 풀고 차분한 볼륨으로
 
     // ---- 1:1 배틀: 일반 게임오버 화면 대신 배틀 모듈에 알린다 ----
     if (battleCtx) {
@@ -381,6 +383,7 @@
   function toStart() {
     stopBattle();
     if (window.SFX.bgm) window.SFX.bgm.duck();
+    clearDangerSound();
     resetWorld();
     state.phase = 'ready';
     state.score = 0;
@@ -554,7 +557,6 @@
 
     if (nt >= 9) window.SFX.bigMerge();
     else window.SFX.merge(combo, nt);
-    if (window.SFX.voice) window.SFX.voice(nt);   // v10: 합쳐진 야식 이름을 부른다
     buzz(combo >= 2 ? [0, 14, 24, 14] : 12);
 
     shake(Math.min(9, 2 + nt * 0.7), 220);
@@ -696,23 +698,60 @@
   /* =======================================================================
    *  위험선 판정
    * ===================================================================== */
+  // v11 — 위험선 근접도(0~1)를 BGM 긴장 모드로 전달. 값이 바뀔 때만 호출한다.
+  var dangerSoundLv = 0;
+  function pushDangerSound(lv) {
+    lv = Math.max(0, Math.min(1, lv));
+    if (lv === 0) {
+      if (dangerSoundLv === 0) return;
+    } else if (Math.abs(lv - dangerSoundLv) < 0.03) {
+      return;
+    }
+    dangerSoundLv = lv;
+    if (window.SFX && window.SFX.bgm && window.SFX.bgm.setDanger) {
+      window.SFX.bgm.setDanger(lv);
+    }
+  }
+  // 새 판·게임 오버처럼 "무조건 평소로" 돌릴 때는 상태와 상관없이 한 번 더 확실히 끈다
+  function clearDangerSound() {
+    dangerSoundLv = 0;
+    if (window.SFX && window.SFX.bgm && window.SFX.bgm.setDanger) {
+      window.SFX.bgm.setDanger(0);
+    }
+  }
+
   function updateDanger(dt) {
     if (state.phase !== 'playing') {
       state.dangerMs = 0;
       document.body.classList.remove('is-danger');
+      pushDangerSound(0);
       return;
     }
     var over = false;
+    var minTop = Infinity;
     for (var i = 0; i < bodies.length; i++) {
       var b = bodies[i];
       if (clock - b.plugin.born < CONFIG.dropGrace) continue;
-      if (b.position.y - b.circleRadius < dangerY) { over = true; break; }
+      var top = b.position.y - b.circleRadius;
+      if (top < minTop) minTop = top;
+      if (top < dangerY) over = true;
     }
     if (over) state.dangerMs += dt;
     else state.dangerMs = Math.max(0, state.dangerMs - dt * 1.8);
 
     document.body.classList.toggle('is-danger', state.dangerMs > 260);
     if (state.dangerMs > CONFIG.dangerHold) endGame();
+
+    // v11: 위험선 아래 78px 부터 서서히 긴장 고조, 위험선 위에 머물수록 더 조인다
+    if (isFinite(minTop)) {
+      var zone = dangerY + 78 * scale;
+      var prox = (zone - minTop) / Math.max(1, zone - dangerY);
+      prox = Math.max(0, Math.min(1, prox));
+      var urgency = Math.min(1, state.dangerMs / CONFIG.dangerHold);
+      pushDangerSound(Math.max(prox * 0.7, urgency));
+    } else {
+      pushDangerSound(0);
+    }
   }
 
   /* =======================================================================
@@ -1579,7 +1618,7 @@
     // PWA (버전 쿼리로 예전 캐시를 확실히 교체)
     if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
       window.addEventListener('load', function () {
-        navigator.serviceWorker.register('sw.js?v=10', { updateViaCache: 'none' }).then(function (reg) {
+        navigator.serviceWorker.register('sw.js?v=11', { updateViaCache: 'none' }).then(function (reg) {
           if (reg && reg.update) reg.update().catch(function () {});
           window.__KSNACK_SW = reg;
         }).catch(function () {});
@@ -1596,7 +1635,7 @@
   }
 
   /* 디버그/테스트 훅 */
-  window.KSNACK_GAME_BUILD = 'v10';
+  window.KSNACK_GAME_BUILD = 'v11';
   window.__KSNACK = {
     state: state,
     toast: toast,
@@ -1608,6 +1647,7 @@
     toStart: toStart,
     battleInfo: battleInfo,
     count: function () { return bodies.length; },
+    dangerSound: function () { return dangerSoundLv; },
     tiers: function () { return bodies.map(function (b) { return b.plugin.tier; }); },
     inspect: function () {
       return bodies.map(function (b) {

@@ -1419,7 +1419,7 @@
     }
   }
 
-  global.KSNACK_BATTLE_BUILD = 'v10';
+  global.KSNACK_BATTLE_BUILD = 'v11';
 
   var api = {
     open: openPanel,
