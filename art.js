@@ -9,7 +9,7 @@
 
   var TAU = Math.PI * 2;
   var SPR = 256;          // 스프라이트 해상도 (이미지 원본과 동일)
-  var BUILD = '16';       // 자산 캐시 버스팅 (?v=16)
+  var BUILD = '17';       // 자산 캐시 버스팅 (?v=17)
   var BASE = 'assets/snack_';
 
   var SNACKS = [
@@ -111,7 +111,7 @@
     return canvas;
   }
 
-  var EATER = { open: null, chew: null, openOk: false, chewOk: false };
+  var EATER = { open: null, chew: null, openOk: false, chewOk: false, hands: {}, bites: {} };
   (function loadEater() {
     var im1 = new Image();
     im1.onload = function () { EATER.openOk = true; };
@@ -121,12 +121,38 @@
     im2.onload = function () { EATER.chewOk = true; };
     im2.src = 'assets/eater_chew.webp?v=' + BUILD;
     EATER.chew = im2;
+    ['chopsticks', 'fork', 'grip'].forEach(function (k) {
+      var h = new Image();
+      h.onload = function () { EATER.hands[k + '_ok'] = true; };
+      h.src = 'assets/hand_' + k + '.webp?v=' + BUILD;
+      EATER.hands[k] = h;
+    });
+    [5, 6, 7, 8, 9, 10].forEach(function (t) {
+      var b = new Image();
+      b.onload = function () { EATER.bites[t + '_ok'] = true; };
+      b.src = 'assets/bite_' + t + '.webp?v=' + BUILD;
+      EATER.bites[t] = b;
+    });
   })();
 
   function eater(chewing) {
     if (chewing && EATER.chewOk) return EATER.chew;
     if (!chewing && EATER.openOk) return EATER.open;
     return null;
+  }
+
+  function hand(kind) {
+    var k = kind === 'hand' ? 'grip' : kind;
+    return EATER.hands[k + '_ok'] ? EATER.hands[k] : null;
+  }
+
+  function drawBite(ctx, tier, x, y, r, angle) {
+    var sp = EATER.bites[tier + '_ok'] ? EATER.bites[tier] : sprite(tier);
+    ctx.save();
+    ctx.translate(x, y);
+    if (angle) ctx.rotate(angle);
+    ctx.drawImage(sp, -r, -r, r * 2, r * 2);
+    ctx.restore();
   }
 
   preload();
@@ -136,7 +162,9 @@
     SNACKS: SNACKS,
     sprite: sprite,
     drawSprite: drawSprite,
+    drawBite: drawBite,
     eater: eater,
+    hand: hand,
     paint: paint,
     ready: function () { return readyCount; },
     srcFor: srcFor,

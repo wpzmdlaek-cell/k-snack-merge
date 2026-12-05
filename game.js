@@ -682,7 +682,7 @@
       color: color,
       name: name,
       t: 0,
-      dur: 1550,
+      dur: 1750,
       eaten: false
     };
     window.SFX.click();
@@ -792,13 +792,13 @@
     if (shakeFx.t > 0) shakeFx.t = Math.max(0, shakeFx.t - dt);
     if (eaterAnim) {
       eaterAnim.t += dt;
-      if (eaterAnim.t >= eaterAnim.dur * 0.48 && !eaterAnim.eaten) {
+      if (eaterAnim.t >= eaterAnim.dur * 0.54 && !eaterAnim.eaten) {
         eaterAnim.eaten = true;
         if (window.SFX.merge) window.SFX.merge(Math.min(eaterAnim.tier + 2, 10));
         buzz([0, 26, 30, 24]);
         shake(7, 200);
         var mouthX = W * 0.5;
-        var mouthY = H * 0.45 + 24;
+        var mouthY = H * 0.40 + 24;
         spawnBurst(mouthX, mouthY, eaterAnim.color, 18, 1.35);
         addFloater(mouthX, mouthY - 56, '냠냠~ 꿀맛!', '#F59E0B', 24);
         toast(eaterAnim.name + '을(를) 한입 쏙 먹어치웠어요!');
@@ -1155,58 +1155,18 @@
     }
   }
 
-  function drawUtensil(kind, fx, fy, fr) {
+  function drawUtensil(kind, fx, fy, alpha) {
+    var img = window.SnackArt && window.SnackArt.hand ? window.SnackArt.hand(kind) : null;
+    if (!img) return;
+    var size = Math.min(W * 0.56, 220);
+    // 각 일러스트에서 음식에 닿는 끝점 비율 (chopsticks 끝 / fork 날 / 엄지·검지 사이)
+    var ax = 0.11, ay = 0.19;
+    if (kind === 'fork') { ax = 0.17; ay = 0.11; }
+    else if (kind === 'hand') { ax = 0.21; ay = 0.27; }
+
     ctx.save();
-    ctx.translate(fx, fy);
-    if (kind === 'chopsticks') {
-      ctx.strokeStyle = '#6D3B16';
-      ctx.lineWidth = 4.5;
-      ctx.lineCap = 'round';
-      // 왼쪽/오른쪽 나무 젓가락 두 짝이 음식을 집는 모양
-      ctx.beginPath();
-      ctx.moveTo(-fr * 0.25, fr * 0.15);
-      ctx.lineTo(fr * 1.4, -fr * 1.7);
-      ctx.stroke();
-      ctx.strokeStyle = '#A86228';
-      ctx.lineWidth = 4;
-      ctx.beginPath();
-      ctx.moveTo(fr * 0.28, fr * 0.12);
-      ctx.lineTo(fr * 1.65, -fr * 1.48);
-      ctx.stroke();
-    } else if (kind === 'fork') {
-      // 스테인리스 포크
-      ctx.rotate(-0.45);
-      ctx.fillStyle = '#CBD5E1';
-      ctx.strokeStyle = '#64748B';
-      ctx.lineWidth = 1.6;
-      // 손잡이
-      ctx.beginPath();
-      ctx.roundRect ? ctx.roundRect(-3.5, 6, 7, fr * 1.45, 3.5) : ctx.rect(-3.5, 6, 7, fr * 1.45);
-      ctx.fill(); ctx.stroke();
-      // 포크 날
-      ctx.beginPath();
-      ctx.moveTo(-8, 6); ctx.lineTo(-8, -10);
-      ctx.moveTo(-2.5, 6); ctx.lineTo(-2.5, -10);
-      ctx.moveTo(2.5, 6); ctx.lineTo(2.5, -10);
-      ctx.moveTo(8, 6); ctx.lineTo(8, -10);
-      ctx.moveTo(-8, 6); ctx.lineTo(8, 6);
-      ctx.stroke();
-    } else {
-      // 손으로 집어 먹기 (귀여운 손가락 집게 모양)
-      ctx.fillStyle = '#FCD5B5';
-      ctx.strokeStyle = '#B87A52';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.ellipse(fr * 0.45, fr * 0.35, 13, 10, -0.3, 0, TAU);
-      ctx.fill(); ctx.stroke();
-      // 엄지 + 검지
-      ctx.beginPath();
-      ctx.ellipse(fr * 0.12, -fr * 0.18, 9, 5, 0.5, 0, TAU);
-      ctx.fill(); ctx.stroke();
-      ctx.beginPath();
-      ctx.ellipse(fr * 0.36, fr * 0.08, 9, 5, -0.2, 0, TAU);
-      ctx.fill(); ctx.stroke();
-    }
+    ctx.globalAlpha = Math.max(0, Math.min(1, alpha === undefined ? 1 : alpha));
+    ctx.drawImage(img, fx - ax * size, fy - ay * size, size, size);
     ctx.restore();
   }
 
@@ -1216,37 +1176,37 @@
     var p = Math.min(1, e.t / e.dur);
 
     var centerX = W * 0.5;
-    var centerY = H * 0.45;
+    var centerY = H * 0.40;
     var mouthX = centerX;
-    var mouthY = centerY + 24;
+    var mouthY = centerY + 22;
 
     // 배경 살짝 어둡게 해서 먹방 장면에 집중
-    var dimAlpha = p < 0.15 ? (p / 0.15) * 0.28 : (p > 0.85 ? ((1 - p) / 0.15) * 0.28 : 0.28);
+    var dimAlpha = p < 0.14 ? (p / 0.14) * 0.28 : (p > 0.86 ? ((1 - p) / 0.14) * 0.28 : 0.28);
     ctx.save();
     ctx.fillStyle = 'rgba(42, 22, 8, ' + dimAlpha.toFixed(3) + ')';
     ctx.fillRect(0, 0, W, H);
     ctx.restore();
 
-    // 캐릭터 등장/퇴장 위치 & 표정
+    // 1) 정면 사람 캐릭터 등장/씹기/퇴장
     var charOffsetY = 0;
     var charAlpha = 1;
     var wobbleX = 0, wobbleRot = 0, scale = 1;
-    if (p < 0.18) {
-      var kIn = 1 - Math.pow(1 - p / 0.18, 2.2);
+    if (p < 0.16) {
+      var kIn = 1 - Math.pow(1 - p / 0.16, 2.2);
       charOffsetY = (1 - kIn) * 140;
       charAlpha = kIn;
-    } else if (p >= 0.48 && p < 0.84) {
-      var kChew = (p - 0.48) / 0.36;
+    } else if (p >= 0.54 && p < 0.86) {
+      var kChew = (p - 0.54) / 0.32;
       wobbleX = Math.sin(kChew * Math.PI * 6) * 3;
       wobbleRot = Math.sin(kChew * Math.PI * 4) * 0.035;
-      scale = 1 + Math.abs(Math.sin(kChew * Math.PI * 3)) * 0.04;
-    } else if (p >= 0.84) {
-      var kOut = (p - 0.84) / 0.16;
+      scale = 1 + Math.abs(Math.sin(kChew * Math.PI * 3)) * 0.045;
+    } else if (p >= 0.86) {
+      var kOut = (p - 0.86) / 0.14;
       charOffsetY = kOut * kOut * 140;
       charAlpha = 1 - kOut;
     }
 
-    var chewing = p >= 0.48;
+    var chewing = p >= 0.54;
     var img = window.SnackArt && window.SnackArt.eater ? window.SnackArt.eater(chewing) : null;
     var charSize = Math.min(W * 0.62, 240);
 
@@ -1260,19 +1220,32 @@
     }
     ctx.restore();
 
-    // 음식을 도구(젓가락/포크/손)로 집어 입으로 넣어주는 연출 (p < 0.48)
-    if (p < 0.48) {
-      var kf = Math.min(1, p / 0.48);
-      var ease = 1 - Math.pow(1 - kf, 2.2);
+    // 2) 캐릭터 자기 손이 뻗어 나와 음식을 집어서 입으로 가져가는 연출
+    if (p < 0.18) {
+      // 손이 화면 아래쪽(몸통 방향)에서 음식 위치(tx, ty)로 뻗어나옴
+      var kr = 1 - Math.pow(1 - p / 0.18, 2.0);
+      var startHandX = W * 0.72;
+      var startHandY = H * 0.92;
+      var hx = startHandX + (e.tx - startHandX) * kr;
+      var hy = startHandY + (e.ty - startHandY) * kr;
+      var fr0 = Math.min(34, Math.max(22, e.r * 0.72));
+      (window.SnackArt.drawBite || window.SnackArt.drawSprite)(ctx, e.tier, e.tx, e.ty, fr0, 0);
+      drawUtensil(e.utensil, hx, hy, Math.min(1, kr * 1.4));
+    } else if (p < 0.54) {
+      // 음식을 딱 집은 채로 입 위치(mouthX, mouthY)까지 쏙 이동
+      var kf = (p - 0.18) / 0.36;
+      var ease = 1 - Math.pow(1 - kf, 2.0);
       var fx = e.tx + (mouthX - e.tx) * ease;
-      var fy = e.ty + (mouthY - e.ty) * ease - Math.sin(ease * Math.PI) * 52;
+      var fy = e.ty + (mouthY - e.ty) * ease - Math.sin(ease * Math.PI) * 44;
       var fScale = 1 - ease * 0.38;
-      var fr = Math.min(34, e.r) * fScale;
+      var fr = Math.min(34, Math.max(22, e.r * 0.72)) * fScale;
 
-      ctx.save();
-      window.SnackArt.drawSprite(ctx, e.tier, fx, fy, fr, ease * 0.25);
-      drawUtensil(e.utensil, fx, fy, fr);
-      ctx.restore();
+      (window.SnackArt.drawBite || window.SnackArt.drawSprite)(ctx, e.tier, fx, fy, fr, ease * 0.2);
+      drawUtensil(e.utensil, fx, fy, 1);
+    } else if (p < 0.66) {
+      // 입에 넣은 뒤 손이 아래로 스르륵 내려감
+      var kd = (p - 0.54) / 0.12;
+      drawUtensil(e.utensil, mouthX + kd * 36, mouthY + kd * 110, 1 - kd);
     }
   }
 
