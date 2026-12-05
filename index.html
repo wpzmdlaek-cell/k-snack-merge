@@ -14,11 +14,11 @@
 <meta property="og:description" content="메추리알부터 황금 왕통닭까지, 같은 간식을 합쳐 키우는 물리 퍼즐.">
 <meta property="og:type" content="website">
 <script>window.KSNACK_BUILD = 'v13';</script>
-<link rel="manifest" href="manifest.json?v=14">
+<link rel="manifest" href="manifest.json?v=15">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="style.css?v=14">
+<link rel="stylesheet" href="style.css?v=15">
 <style>
 /* 캄시된 구버전 style.css 가 남아 있어도 배틀 바가 세로로 깨지지 않도록 하는 필수 스타일 */
 .battle-bar { display:-webkit-box; display:-ms-flexbox; display:flex; -webkit-box-align:center; -ms-flex-align:center; align-items:center; -webkit-box-pack:justify; -ms-flex-pack:justify; justify-content:space-between; gap:6px; height:42px; padding:0 8px; border-radius:13px; background:linear-gradient(180deg,#4A2C17,#35200F); border:1.5px solid #6B4322; box-sizing:border-box; width:100%; }
@@ -159,6 +159,14 @@
           <p class="rank-entry__hint" id="rankHint">닉네임을 정하면 실시간 순위표에 올라가요</p>
         </div>
 
+        <!-- 결과창 내 실시간 순위표 -->
+        <div class="over-rank-box" id="overRankBox">
+          <div class="over-rank-title">🏆 실시간 순위 TOP 5</div>
+          <div class="over-rank-list" id="overRankList">
+            <div class="over-rank-empty">순위를 불러오는 중…</div>
+          </div>
+        </div>
+
         <div class="over-card__utility">
           <button class="btn btn--ghost" id="btnSaveCard" type="button">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0l-4.2-4.2M12 15l4.2-4.2M5 19h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -169,7 +177,10 @@
             도전 링크 복사
           </button>
         </div>
-        <button class="btn btn--primary" id="btnAgain" type="button">한 판 더!</button>
+        <div class="over-actions">
+          <button class="btn btn--primary" id="btnAgain" type="button">🔄 다시 도전</button>
+          <button class="btn btn--ghost btn--quit" id="btnQuit" type="button">🏠 게임 그만</button>
+        </div>
       </div>
     </section>
 
@@ -351,12 +362,12 @@
   </footer>
 </div>
 
-<script src="matter.min.js?v=14"></script>
-<script src="art.js?v=14"></script>
-<script src="audio.js?v=14"></script>
-<script src="rank.js?v=14"></script>
-<script src="battle.js?v=14"></script>
-<script src="game.js?v=14"></script>
+<script src="matter.min.js?v=15"></script>
+<script src="art.js?v=15"></script>
+<script src="audio.js?v=15"></script>
+<script src="rank.js?v=15"></script>
+<script src="battle.js?v=15"></script>
+<script src="game.js?v=15"></script>
 <script>
 /* 버전 확인: HTML 은 새 파일인데 예전 JS/CSS 가 캐시에서 섞여 들어온 경우를 잡아낸다. */
 (function () {

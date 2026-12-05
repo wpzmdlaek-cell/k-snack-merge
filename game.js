@@ -92,6 +92,7 @@
   var floaters = [];
   var particles = [];
   var shakeFx = { t: 0, dur: 260, amp: 0 };
+  var eaterAnim = null;
 
   var W = 0, H = 0, DPR = 1;
   var dangerY = 100, dropY = 50;
@@ -302,6 +303,8 @@
     state.bombs = 1;
     state.shakes = 1;
     state.picks = 1;
+    state.pickMode = false;
+    eaterAnim = null;
     state.aiming = false;
     state.canDropAt = 0;
     state.record = false;
@@ -632,24 +635,60 @@
 
   function usePick() {
     if (state.phase !== 'playing' || state.picks <= 0) return;
+    if (eaterAnim) return;
     var candidates = bodies.filter(function (b) { return !b.plugin.merged; });
     if (!candidates.length) { toast('먹어치울 간식이 없어요'); return; }
 
-    var target = candidates[Math.floor(Math.random() * candidates.length)];
-    state.picks -= 1;
+    state.pickMode = !state.pickMode;
     updateItems();
-    if (window.SFX.merge) window.SFX.merge(Math.min(target.plugin.tier + 2, 10));
-    buzz([0, 24, 30, 24]);
-    shake(7, 220);
-
-    var name = SNACKS[target.plugin.tier] ? SNACKS[target.plugin.tier].name : '간식';
-    spawnBurst(target.position.x, target.position.y, SNACKS[target.plugin.tier].color, 18, 1.35);
-    addFloater(target.position.x, target.position.y - 12, '한입 쏙!', '#F59E0B', 24);
-    removeBody(target);
-    for (var i = 0; i < bodies.length; i++) {
-      Sleeping.set(bodies[i], false);
+    if (state.pickMode) {
+      toast('먹을 간식을 손가락으로 콕 눌러주세요! (다시 누르면 취소)', 2200);
+    } else {
+      toast('한입 쏙 선택을 취소했어요', 1200);
     }
-    toast(name + ' 1개를 한입 쏙 먹어치웠어요!');
+  }
+
+  function triggerEater(target) {
+    if (!target || target.plugin.merged) return;
+    state.picks -= 1;
+    state.pickMode = false;
+    updateItems();
+
+    var tx = target.position.x;
+    var ty = target.position.y;
+    var fromLeft = tx >= W * 0.5;
+    eaterAnim = {
+      target: target,
+      startX: fromLeft ? -46 : W + 46,
+      startY: Math.max(dropY + 30, ty - 70),
+      tx: tx,
+      ty: ty,
+      r: radiusOf(target.plugin.tier),
+      color: SNACKS[target.plugin.tier] ? SNACKS[target.plugin.tier].color : '#F59E0B',
+      name: SNACKS[target.plugin.tier] ? SNACKS[target.plugin.tier].name : '간식',
+      t: 0,
+      dur: 980,
+      eaten: false
+    };
+    window.SFX.click();
+  }
+
+  function findPickedBody(px, py) {
+    var best = null;
+    var bestDist = Infinity;
+    for (var i = 0; i < bodies.length; i++) {
+      var b = bodies[i];
+      if (b.plugin.merged) continue;
+      var dx = b.position.x - px;
+      var dy = b.position.y - py;
+      var d = Math.hypot(dx, dy);
+      var r = radiusOf(b.plugin.tier);
+      if (d <= r + 26 && d < bestDist) {
+        best = b;
+        bestDist = d;
+      }
+    }
+    return best;
   }
 
   function updateItems() {
@@ -658,7 +697,10 @@
     if (pickCount) pickCount.textContent = state.picks;
     bombBtn.classList.toggle('is-used', state.bombs <= 0);
     shakeBtn.classList.toggle('is-used', state.shakes <= 0);
-    if (pickBtn) pickBtn.classList.toggle('is-used', state.picks <= 0);
+    if (pickBtn) {
+      pickBtn.classList.toggle('is-used', state.picks <= 0);
+      pickBtn.classList.toggle('is-active', !!state.pickMode);
+    }
     bombBtn.setAttribute('aria-disabled', state.bombs <= 0 ? 'true' : 'false');
     shakeBtn.setAttribute('aria-disabled', state.shakes <= 0 ? 'true' : 'false');
     if (pickBtn) pickBtn.setAttribute('aria-disabled', state.picks <= 0 ? 'true' : 'false');
@@ -733,6 +775,27 @@
       if (f.t >= f.life) floaters.splice(i, 1);
     }
     if (shakeFx.t > 0) shakeFx.t = Math.max(0, shakeFx.t - dt);
+    if (eaterAnim) {
+      eaterAnim.t += dt;
+      if (eaterAnim.t >= eaterAnim.dur * 0.34 && !eaterAnim.eaten) {
+        eaterAnim.eaten = true;
+        if (eaterAnim.target && !eaterAnim.target.plugin.merged) {
+          if (window.SFX.merge) window.SFX.merge(Math.min(eaterAnim.target.plugin.tier + 2, 10));
+          buzz([0, 26, 30, 24]);
+          shake(8, 220);
+          spawnBurst(eaterAnim.tx, eaterAnim.ty, eaterAnim.color, 18, 1.35);
+          addFloater(eaterAnim.tx, eaterAnim.ty - 14, '냠냠!', '#F59E0B', 26);
+          removeBody(eaterAnim.target);
+          for (i = 0; i < bodies.length; i++) {
+            Sleeping.set(bodies[i], false);
+          }
+          toast(eaterAnim.name + '을(를) 한입 쏙 먹어치웠어요!');
+        }
+      }
+      if (eaterAnim.t >= eaterAnim.dur) {
+        eaterAnim = null;
+      }
+    }
   }
 
   /* =======================================================================
@@ -816,6 +879,7 @@
     drawAim(ts);
     drawParticles();
     drawFloaters();
+    drawEater(ts);
 
     ctx.restore();
 
@@ -993,6 +1057,35 @@
 
   function drawAim(ts) {
     if (state.phase !== 'playing') return;
+    if (state.pickMode) {
+      // 원하는 간식 선택 모드: 각 간식 위 타겟 링 + 상단 안내 배지
+      ctx.save();
+      var pulse = 1 + Math.sin(ts / 140) * 0.08;
+      for (var i = 0; i < bodies.length; i++) {
+        var b = bodies[i];
+        if (b.plugin.merged) continue;
+        var br = radiusOf(b.plugin.tier);
+        ctx.strokeStyle = 'rgba(245, 158, 11, 0.85)';
+        ctx.lineWidth = 2.5;
+        ctx.setLineDash([5, 4]);
+        ctx.beginPath();
+        ctx.arc(b.position.x, b.position.y, (br + 4) * pulse, 0, TAU);
+        ctx.stroke();
+      }
+      ctx.setLineDash([]);
+      ctx.fillStyle = 'rgba(180, 83, 9, 0.92)';
+      var bw = Math.min(W - 36, 260), bh = 32, bx = (W - bw) / 2, by = dropY - 14;
+      ctx.beginPath();
+      ctx.roundRect ? ctx.roundRect(bx, by, bw, bh, 16) : ctx.rect(bx, by, bw, bh);
+      ctx.fill();
+      ctx.fillStyle = '#FFFDF8';
+      ctx.font = '700 13.5px Jua, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('😋 먹을 간식을 콕 터치하세요!', W / 2, by + bh / 2);
+      ctx.restore();
+      return;
+    }
     var tier = state.currentTier;
     var r = radiusOf(tier);
     var x = Math.min(Math.max(state.aimX, CONFIG.pad + r + 1), W - CONFIG.pad - r - 1);
@@ -1049,6 +1142,84 @@
       }
       ctx.restore();
     }
+  }
+
+  function drawEater(ts) {
+    if (!eaterAnim) return;
+    var e = eaterAnim;
+    var p = Math.min(1, e.t / e.dur);
+    var cx, cy, mouthOpen, scale = 1, facing = e.tx >= e.startX ? 1 : -1;
+
+    if (p < 0.34) {
+      // 1) 달려들어오며 입 크게 벌림
+      var k1 = 1 - Math.pow(1 - p / 0.34, 2.2);
+      cx = e.startX + (e.tx - e.startX) * k1;
+      cy = e.startY + (e.ty - e.startY) * k1 - Math.sin(k1 * Math.PI) * 18;
+      mouthOpen = 0.35 + k1 * 0.65;
+    } else if (p < 0.68) {
+      // 2) 앙! 물고 오물오물 씹기
+      cx = e.tx;
+      cy = e.ty - 6;
+      var k2 = (p - 0.34) / 0.34;
+      mouthOpen = Math.max(0, Math.abs(Math.sin(k2 * Math.PI * 2.5)) * 0.28);
+      scale = 1 + Math.sin(k2 * Math.PI * 2) * 0.1;
+    } else {
+      // 3) 만족하며 쏙 퇴장
+      var k3 = (p - 0.68) / 0.32;
+      cx = e.tx + (e.startX - e.tx) * (k3 * k3);
+      cy = e.ty - 6 - k3 * 24;
+      mouthOpen = 0.05;
+      scale = 1 - k3 * 0.2;
+    }
+
+    var bodyR = Math.max(30, Math.min(44, e.r * 0.95)) * scale;
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.scale(facing, 1);
+
+    // 그림자
+    ctx.fillStyle = 'rgba(90, 48, 20, 0.18)';
+    ctx.beginPath();
+    ctx.ellipse(0, bodyR * 0.92, bodyR * 0.78, bodyR * 0.22, 0, 0, TAU);
+    ctx.fill();
+
+    // 동그란 먹보 캐릭터 몸통 (따뜻한 주황/크림 팩맨 스타일 캐릭터)
+    ctx.fillStyle = '#FF9F38';
+    ctx.strokeStyle = '#7C3E11';
+    ctx.lineWidth = 3;
+    var jawAngle = mouthOpen * 0.62;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.arc(0, 0, bodyR, jawAngle, TAU - jawAngle);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // 볼터치 (씹을 때 더 빵빵)
+    ctx.fillStyle = p >= 0.34 && p < 0.75 ? 'rgba(255, 92, 92, 0.65)' : 'rgba(255, 118, 118, 0.45)';
+    ctx.beginPath();
+    ctx.ellipse(-bodyR * 0.18, bodyR * 0.22, bodyR * 0.22, bodyR * 0.14, 0, 0, TAU);
+    ctx.fill();
+
+    // 반짝이는 눈
+    ctx.fillStyle = '#3B1E08';
+    ctx.beginPath();
+    ctx.arc(bodyR * 0.12, -bodyR * 0.42, bodyR * 0.13, 0, TAU);
+    ctx.fill();
+    ctx.fillStyle = '#FFF';
+    ctx.beginPath();
+    ctx.arc(bodyR * 0.16, -bodyR * 0.46, bodyR * 0.05, 0, TAU);
+    ctx.fill();
+
+    // 입 안쪽 혀 (입 벌릴 때만)
+    if (mouthOpen > 0.25) {
+      ctx.fillStyle = '#E11D48';
+      ctx.beginPath();
+      ctx.arc(bodyR * 0.42, bodyR * 0.06, bodyR * 0.16, 0, Math.PI);
+      ctx.fill();
+    }
+
+    ctx.restore();
   }
 
   function drawStar(c, x, y, R, r, n, rot) {
@@ -1148,6 +1319,19 @@
   canvas.addEventListener('pointerdown', function (e) {
     window.SFX.unlock();
     if (state.phase !== 'playing' || isOverlayOpen()) return;
+    if (state.pickMode) {
+      var rect = canvas.getBoundingClientRect();
+      var px = (e.clientX - rect.left) * (W / rect.width);
+      var py = (e.clientY - rect.top) * (H / rect.height);
+      var hit = findPickedBody(px, py);
+      if (hit) {
+        triggerEater(hit);
+      } else {
+        toast('먹을 간식을 정확히 눌러주세요!', 1200);
+      }
+      e.preventDefault();
+      return;
+    }
     state.aiming = true;
     aimFromEvent(e);
     try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
@@ -1185,6 +1369,18 @@
    * ===================================================================== */
   $('btnStart').addEventListener('click', startGame);
   $('btnAgain').addEventListener('click', startGame);
+  if ($('btnQuit')) {
+    $('btnQuit').addEventListener('click', function () {
+      window.SFX.click();
+      clearDangerSound();
+      overScreen.classList.add('hidden');
+      startScreen.classList.remove('hidden');
+      state.phase = 'start';
+      state.pickMode = false;
+      eaterAnim = null;
+      syncNickField();
+    });
+  }
 
   $('btnRestart').addEventListener('click', function () {
     window.SFX.click();

@@ -1448,3 +1448,61 @@ body.is-danger .warn-badge {
   .start-art { width: 160px; height: 140px; }
   .start-nick { height: 38px; margin-bottom: 7px; }
 }
+
+/* 종료 화면 내 실시간 순위표 & 다시 도전/그만 버튼 */
+.over-rank-box {
+  width: 100%;
+  margin: 8px 0 10px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: #FFF9EE;
+  border: 1.5px solid #F2DFC2;
+  text-align: left;
+}
+.over-rank-title {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--brown);
+  margin-bottom: 6px;
+}
+.over-rank-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.over-rank-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  padding: 4px 8px;
+  border-radius: 8px;
+  color: var(--brown);
+}
+.over-rank-row.is-me {
+  background: #FFE8C4;
+  font-weight: 700;
+}
+.over-rank-pos { min-width: 28px; text-align: center; }
+.over-rank-name { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.over-rank-score { font-weight: 700; color: #C0442A; }
+.over-rank-empty { font-size: 12px; color: #9B7B5C; text-align: center; padding: 6px 0; }
+
+.over-actions {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+  margin-top: 8px;
+}
+.over-actions .btn { flex: 1 1 0; }
+.btn--quit {
+  background: #F3ECE2;
+  color: var(--brown);
+  border: 1.5px solid #E2D1BA;
+}
+
+.item-btn.is-active {
+  border-color: #F59E0B;
+  background: linear-gradient(180deg, #FFF7DB, #FFE39E);
+  box-shadow: 0 0 0 3px rgba(245, 158, 11, .28);
+}

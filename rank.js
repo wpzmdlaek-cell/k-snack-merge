@@ -446,6 +446,7 @@
       hideAutoBadge();
       el.submit.disabled = true;
       setHint('0점은 순위에 올릴 수 없어요. 한 판 더 도전해 보세요!');
+      refreshOverRank(saved);
       return;
     }
 
@@ -465,6 +466,7 @@
         if (res.ok) {
           lastNick = saved;
           if (window.SFX && window.SFX.record) window.SFX.record();
+          refreshOverRank(saved);
           return;
         }
         // 실패하면 다시 시도할 수 있게 기존 등록 UI 를 되살린다
@@ -472,6 +474,7 @@
         if (el.row) el.row.classList.remove('hidden');
         el.input.value = saved;
         setHint(res.reason === 'offline' ? '연결되면 순위 등록을 다시 눌러 주세요' : '잠시 후 순위 등록을 다시 눌러 주세요');
+        refreshOverRank(saved);
       });
       return;
     }
@@ -669,6 +672,39 @@
     el.screen.setAttribute('aria-hidden', 'true');
     if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
     document.body.classList.remove('is-rank-open');
+  }
+
+  function refreshOverRank(myNick) {
+    var box = document.getElementById('overRankList');
+    if (!box) return;
+    box.innerHTML = '<div class="over-rank-empty">순위 불러오는 중…</div>';
+    fetchBoard().then(function (board) {
+      var rows = (board && board.s) ? board.s.slice(0, 5) : [];
+      if (!rows.length) {
+        box.innerHTML = '<div class="over-rank-empty">아직 등록된 순위가 없어요</div>';
+        return;
+      }
+      var html = '';
+      for (var i = 0; i < rows.length; i++) {
+        var r = rows[i];
+        var isMe = myNick && r.n === myNick;
+        var medal = i === 0 ? '🥇' : (i === 1 ? '🥈' : (i === 2 ? '🥉' : (i + 1) + '위'));
+        html += '<div class="over-rank-row' + (isMe ? ' is-me' : '') + '">' +
+          '<span class="over-rank-pos">' + medal + '</span>' +
+          '<span class="over-rank-name">' + escHtml(r.n) + (isMe ? ' (나)' : '') + '</span>' +
+          '<span class="over-rank-score">' + Number(r.s || 0).toLocaleString() + '점</span>' +
+          '</div>';
+      }
+      box.innerHTML = html;
+    }, function () {
+      box.innerHTML = '<div class="over-rank-empty">순위를 불러오지 못했어요</div>';
+    });
+  }
+
+  function escHtml(s) {
+    return String(s || '').replace(/[&<>"']/g, function (c) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+    });
   }
 
   function isOpen() {
