@@ -4,21 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>야식 대통합! K-간식 합치기</title>
-<meta name="description" content="별사탕부터 황금 왕통닭까지! K-간식을 떨어뜨려 합치는 손맛 좋은 물리 퍼즐 게임. 설치 없이 바로 즐기세요.">
+<meta name="description" content="메추리알부터 황금 왕통닭까지! K-간식을 떨어뜨려 합치는 손맛 좋은 물리 퍼즐 게임. 설치 없이 바로 즐기세요.">
 <meta name="theme-color" content="#FF8A3D">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="K-간식 합치기">
 <meta property="og:title" content="야식 대통합! K-간식 합치기">
-<meta property="og:description" content="별사탕부터 황금 왕통닭까지, 같은 간식을 합쳐 키우는 물리 퍼즐.">
+<meta property="og:description" content="메추리알부터 황금 왕통닭까지, 같은 간식을 합쳐 키우는 물리 퍼즐.">
 <meta property="og:type" content="website">
-<script>window.KSNACK_BUILD = 'v11';</script>
-<link rel="manifest" href="manifest.json?v=11">
+<script>window.KSNACK_BUILD = 'v12';</script>
+<link rel="manifest" href="manifest.json?v=12">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="style.css?v=11">
+<link rel="stylesheet" href="style.css?v=12">
 <style>
 /* 캄시된 구버전 style.css 가 남아 있어도 배틀 바가 세로로 깨지지 않도록 하는 필수 스타일 */
 .battle-bar { display:-webkit-box; display:-ms-flexbox; display:flex; -webkit-box-align:center; -ms-flex-align:center; align-items:center; -webkit-box-pack:justify; -ms-flex-pack:justify; justify-content:space-between; gap:6px; height:42px; padding:0 8px; border-radius:13px; background:linear-gradient(180deg,#4A2C17,#35200F); border:1.5px solid #6B4322; box-sizing:border-box; width:100%; }
@@ -75,7 +75,7 @@
       <div class="hud__next">
         <span class="hud__label">다음</span>
         <canvas id="nextArt" width="44" height="44" aria-hidden="true"></canvas>
-        <b class="hud__nextname" id="nextName">별사탕</b>
+        <b class="hud__nextname" id="nextName">메추리알</b>
       </div>
     </div>
 
@@ -110,7 +110,7 @@
         <div class="start-art"><canvas id="startArt" width="220" height="200" aria-hidden="true"></canvas></div>
         <ul class="howto">
           <li><span class="howto__dot">1</span>같은 간식을 떨어뜨려 합치세요</li>
-          <li><span class="howto__dot">2</span>별사탕 → 황금 왕통닭, 11단계 진화</li>
+          <li><span class="howto__dot">2</span>메추리알 → 황금 왕통닭, 11단계 진화</li>
           <li><span class="howto__dot">3</span>위험선을 넘치면 영업 종료!</li>
         </ul>
         <label class="start-nick" for="startNick">
@@ -139,7 +139,7 @@
           </div>
           <div class="pill pill--tier">
             <canvas id="overArt" width="46" height="46" aria-hidden="true"></canvas>
-            <span>최고 간식 <b id="finalTier">별사탕</b></span>
+            <span>최고 간식 <b id="finalTier">메추리알</b></span>
           </div>
         </div>
         <div class="ad-slot ad-slot--over" id="adOver"></div>
@@ -340,16 +340,16 @@
   </footer>
 </div>
 
-<script src="matter.min.js?v=11"></script>
-<script src="art.js?v=11"></script>
-<script src="audio.js?v=11"></script>
-<script src="rank.js?v=11"></script>
-<script src="battle.js?v=11"></script>
-<script src="game.js?v=11"></script>
+<script src="matter.min.js?v=12"></script>
+<script src="art.js?v=12"></script>
+<script src="audio.js?v=12"></script>
+<script src="rank.js?v=12"></script>
+<script src="battle.js?v=12"></script>
+<script src="game.js?v=12"></script>
 <script>
 /* 버전 확인: HTML 은 새 파일인데 예전 JS/CSS 가 캐시에서 섞여 들어온 경우를 잡아낸다. */
 (function () {
-  var BUILD = 'v11';
+  var BUILD = 'v12';
   function mismatch() {
     return window.KSNACK_GAME_BUILD !== BUILD ||
            window.KSNACK_BATTLE_BUILD !== BUILD ||
