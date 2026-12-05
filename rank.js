@@ -594,7 +594,7 @@
       meta.className = 'rank-meta';
       meta.appendChild(tierIcon(e.i));
       var mtext = document.createElement('span');
-      mtext.textContent = (SNACKS[e.i] ? SNACKS[e.i].name : '별사탕') + ' · ' + fmtDate(e.t);
+      mtext.textContent = (SNACKS[e.i] ? SNACKS[e.i].name : '메추리알') + ' · ' + fmtDate(e.t);
       meta.appendChild(mtext);
 
       main.appendChild(name);
