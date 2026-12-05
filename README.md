@@ -30,7 +30,9 @@
 
 - **Matter.js** 2D 강체 물리 (원형 충돌·구르기·반발력), 고정 타임스텝 60fps
 - **Canvas 2D 커스텀 벡터 렌더링**: 11종 간식을 코드로 직접 그려 스프라이트로 캐시 (이모지 미사용)
-- **Web Audio API** 합성 효과음: 콤보에 따라 음계가 올라가는 합체음, 폭탄·흔들기·게임오버 사운드
+- **Web Audio API** 합성 사운드
+  - 효과음: 콤보에 따라 음계가 올라가는 합체음, 폭탄·흔들기·게임오버 사운드
+  - BGM(v9+): 외부 오디오 파일 없이 신디사이저로 만든 16마디(C–G–Am–F) 무한 루프. 112 BPM, 마림바/칼림바 톤 멜로디 + 통통 튀는 베이스 + 가벼운 셰이커·킥·클랩. lookahead 스케줄러(25ms 타이머, 0.28초 선예약)로 모바일에서도 끊기지 않고, 첫 터치에서 `AudioContext.resume()` 과 함께 시작한다. 상단 음소거 버튼이 효과음과 BGM을 함께 끄고, 게임 오버에서는 볼륨이 낮아지며, 앱이 백그라운드로 가면 멈췄다가 돌아오면 이어서 재생된다. 마스터단에 컴프레서를 두어 겹치는 소리가 찢어지지 않는다.
 - **PWA**: `manifest.json`, `sw.js`(오프라인 캐시), 마스커블 아이콘 포함
 - 외부 런타임 의존성 없음 (Matter.js만 로컬 번들, 폰트는 OFL Jua 서브셋)
 
@@ -121,8 +123,8 @@ var API = {
 네이버 인앱 브라우저처럼 캐시가 오래 남는 환경에서는 HTML 만 새로 받고 `style.css`/`game.js` 는
 예전 파일이 남아 화면이 깨질 수 있다. 그래서 세 곳을 같은 버전 번호로 맞춘다.
 
-1. `index.html` 의 링크·스크립트 쿼리스트링 (`style.css?v=7`, `game.js?v=7` …) 과 `window.KSNACK_BUILD`
-2. `sw.js` 의 `CACHE = 'ksnack-v7'`, `ASSETS` 의 `?v=7`, 등록 시 `sw.js?v=7`
+1. `index.html` 의 링크·스크립트 쿼리스트링 (`style.css?v=9`, `game.js?v=9` …) 과 `window.KSNACK_BUILD`
+2. `sw.js` 의 `CACHE = 'ksnack-v9'`, `ASSETS` 의 `?v=9`, 등록 시 `sw.js?v=9`
 3. `js/game.js`·`js/battle.js` 의 `KSNACK_GAME_BUILD` / `KSNACK_BATTLE_BUILD`
 
 버전이 어긋나면 페이지가 스스로 감지해 "새 버전이 준비됐어요 → 새로고침" 배너를 띄우고,

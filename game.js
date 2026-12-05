@@ -274,6 +274,7 @@
   function startGame() {
     window.SFX.unlock();
     window.SFX.start();
+    window.SFX.bgm.start();          // v9: 첫 터치(게임 시작)에서 BGM 즉시 시작
     resetWorld();
     syncNickField();
 
@@ -316,6 +317,7 @@
       state.aiming = false;
       document.body.classList.remove('is-danger');
       window.SFX.over();
+      if (window.SFX.bgm) window.SFX.bgm.duck();
       updateHud(true);
       if (window.KSnackBattle && window.KSnackBattle.onLocalEnd) {
         window.KSnackBattle.onLocalEnd({
@@ -336,6 +338,7 @@
     }
     if (state.record) window.SFX.record();
     else window.SFX.over();
+    if (window.SFX.bgm) window.SFX.bgm.duck();   // v9: 결과 화면에서는 BGM을 낮춘다
     updateHud(true);
     setTimeout(showOverScreen, 620);
   }
@@ -377,6 +380,7 @@
 
   function toStart() {
     stopBattle();
+    if (window.SFX.bgm) window.SFX.bgm.duck();
     resetWorld();
     state.phase = 'ready';
     state.score = 0;
@@ -1574,7 +1578,7 @@
     // PWA (버전 쿼리로 예전 캐시를 확실히 교체)
     if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
       window.addEventListener('load', function () {
-        navigator.serviceWorker.register('sw.js?v=8', { updateViaCache: 'none' }).then(function (reg) {
+        navigator.serviceWorker.register('sw.js?v=9', { updateViaCache: 'none' }).then(function (reg) {
           if (reg && reg.update) reg.update().catch(function () {});
           window.__KSNACK_SW = reg;
         }).catch(function () {});
@@ -1591,7 +1595,7 @@
   }
 
   /* 디버그/테스트 훅 */
-  window.KSNACK_GAME_BUILD = 'v8';
+  window.KSNACK_GAME_BUILD = 'v9';
   window.__KSNACK = {
     state: state,
     toast: toast,
