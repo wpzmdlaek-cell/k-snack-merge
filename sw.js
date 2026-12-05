@@ -2,25 +2,36 @@
  *
  * 캐시 전략
  *  - HTML(navigate): 네트워크 우선 → 실패 시 캐시 (새 배포가 바로 반영된다)
- *  - 정적 자산: 캐시 우선. 자산 URL 에는 ?v=N 버전이 붙어 있어(예: game.js?v=11)
+ *  - 정적 자산: 캐시 우선. 자산 URL 에는 ?v=N 버전이 붙어 있어(예: game.js?v=12)
  *    버전을 올리면 이전 캐시와 키가 달라져 자동으로 새 파일을 받아온다.
  *    ⚠️ ignoreSearch 로 검색하면 ?v=4 같은 예전 캐시가 다시 잡히므로 쓰지 않는다.
  */
-const VERSION = '11';
-const CACHE = 'ksnack-v11';
+const VERSION = '12';
+const CACHE = 'ksnack-v12';
 const ASSETS = [
   './',
   './index.html',
-  './style.css?v=11',
-  './art.js?v=11',
-  './audio.js?v=11',
-  './rank.js?v=11',
-  './battle.js?v=11',
-  './game.js?v=11',
-  './matter.min.js?v=11',
-  './manifest.json?v=11',
+  './style.css?v=12',
+  './art.js?v=12',
+  './audio.js?v=12',
+  './rank.js?v=12',
+  './battle.js?v=12',
+  './game.js?v=12',
+  './matter.min.js?v=12',
+  './manifest.json?v=12',
   './jua-korean.woff2',
   './jua-latin.woff2',
+  './assets/snack_0.webp?v=12',
+  './assets/snack_1.webp?v=12',
+  './assets/snack_2.webp?v=12',
+  './assets/snack_3.webp?v=12',
+  './assets/snack_4.webp?v=12',
+  './assets/snack_5.webp?v=12',
+  './assets/snack_6.webp?v=12',
+  './assets/snack_7.webp?v=12',
+  './assets/snack_8.webp?v=12',
+  './assets/snack_9.webp?v=12',
+  './assets/snack_10.webp?v=12',
   './icon-192.png',
   './icon-512.png',
   './apple-touch-icon.png'
