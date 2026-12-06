@@ -13,17 +13,17 @@
   var BASE = 'assets/snack_';
 
   var SNACKS = [
-    { key: 'quail',     name: '메추리알',       tag: '반숙 한 알',       r: 14,  color: '#EBDCC4', points: 0 },
-    { key: 'cheeseball',name: '치즈볼',         tag: '쭉 늘어나는 치즈', r: 19,  color: '#F2A93B', points: 0 },
-    { key: 'gunmandu',  name: '군만두',         tag: '바삭 노릇노릇',    r: 25,  color: '#E0A24E', points: 10 },
-    { key: 'jumeokbap', name: '주먹밥',         tag: '김가루 솔솔',      r: 32,  color: '#F3EFE3', points: 20 },
-    { key: 'eomuk',     name: '어묵꼬치',       tag: '국물 한 모금',     r: 40,  color: '#E9C98D', points: 35 },
-    { key: 'ramyeon',   name: '양은냄비 라면',  tag: '양은냄비의 정석',  r: 49,  color: '#F0B33C', points: 55 },
-    { key: 'tteokbokki',name: '떡볶이',         tag: '매콤 달콤',        r: 59,  color: '#D8321F', points: 85 },
-    { key: 'pajeon',    name: '해물파전',       tag: '파가 가득',        r: 70,  color: '#E8B64C', points: 130 },
-    { key: 'pizza',     name: '페퍼로니 피자',  tag: '치즈 한 판',       r: 82,  color: '#D8452C', points: 200 },
-    { key: 'jokbal',    name: '족발·보쌈',      tag: '윤기 좔좔',        r: 96,  color: '#8E4A2A', points: 300 },
-    { key: 'king',      name: '황금 왕통닭',    tag: '전설의 야식',      r: 112, color: '#F2C14E', points: 450 }
+    { key: 'quail',     name: '메추리알',       tag: '반숙 한 알',       r: 13,  color: '#EBDCC4', points: 0 },
+    { key: 'cheeseball',name: '치즈볼',         tag: '쭉 늘어나는 치즈', r: 17,  color: '#F2A93B', points: 0 },
+    { key: 'gunmandu',  name: '군만두',         tag: '바삭 노릇노릇',    r: 22,  color: '#E0A24E', points: 10 },
+    { key: 'jumeokbap', name: '주먹밥',         tag: '김가루 솔솔',      r: 28,  color: '#F3EFE3', points: 20 },
+    { key: 'eomuk',     name: '어묵꼬치',       tag: '국물 한 모금',     r: 35,  color: '#E9C98D', points: 35 },
+    { key: 'ramyeon',   name: '양은냄비 라면',  tag: '양은냄비의 정석',  r: 42,  color: '#F0B33C', points: 55 },
+    { key: 'tteokbokki',name: '떡볶이',         tag: '매콤 달콤',        r: 50,  color: '#D8321F', points: 85 },
+    { key: 'pajeon',    name: '해물파전',       tag: '파가 가득',        r: 59,  color: '#E8B64C', points: 130 },
+    { key: 'pizza',     name: '페퍼로니 피자',  tag: '치즈 한 판',       r: 68,  color: '#D8452C', points: 200 },
+    { key: 'jokbal',    name: '족발·보쌈',      tag: '윤기 좔좔',        r: 78,  color: '#8E4A2A', points: 300 },
+    { key: 'king',      name: '황금 왕통닭',    tag: '전설의 야식',      r: 88,  color: '#F2C14E', points: 450 }
   ];
 
   /* ---------- 이미지 프리로드 ---------- */
