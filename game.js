@@ -72,6 +72,7 @@
     picks: 1,
     record: false,
     dangerMs: 0,
+    turn: 0,
     seen: {},
     plays: 0
   };
@@ -272,6 +273,7 @@
     floaters.length = 0;
     particles.length = 0;
     state.dangerMs = 0;
+    state.turn = 0;
     document.body.classList.remove('is-danger');
   }
 
@@ -409,6 +411,7 @@
     state.combo = 0;
     state.maxCombo = 0;
     state.dangerMs = 0;
+    state.turn = 0;
     overScreen.classList.add('hidden');
     dexScreen.classList.add('hidden');
     var bs = document.getElementById('battleScreen');
@@ -449,6 +452,7 @@
   }
 
   function dropTier(tier, x) {
+    state.turn += 1;
     var r = radiusOf(tier);
     var px = Math.min(Math.max(x, CONFIG.pad + r + 1), W - CONFIG.pad - r - 1);
 
@@ -461,7 +465,7 @@
       slop: 0.04,
       sleepThreshold: 42
     });
-    b.plugin = { tier: tier, born: clock, merged: false };
+    b.plugin = { tier: tier, born: clock, safeTurn: state.turn, merged: false };
     Body.setVelocity(b, { x: 0, y: 0.8 });
     Body.setAngularVelocity(b, (Math.random() - 0.5) * 0.04);
     World.add(engine.world, b);
@@ -534,7 +538,7 @@
       slop: 0.04,
       sleepThreshold: 42
     });
-    nb.plugin = { tier: nt, born: clock, merged: false, pop: 1 };
+    nb.plugin = { tier: nt, born: clock, safeTurn: state.turn, merged: false, pop: 1 };
     World.add(engine.world, nb);
     bodies.push(nb);
     Body.setVelocity(nb, { x: (Math.random() - 0.5) * 1.6, y: -2.6 });
@@ -547,6 +551,7 @@
       var dx = o.position.x - nx, dy = o.position.y - ny;
       var d = Math.sqrt(dx * dx + dy * dy) || 1;
       if (d < pushR) {
+        if (o.plugin) o.plugin.safeTurn = state.turn;
         var f = 0.006 * o.mass * (1 - d / pushR);
         Body.applyForce(o, o.position, { x: (dx / d) * f, y: (dy / d) * f - f * 0.4 });
         Sleeping.set(o, false);
@@ -848,6 +853,8 @@
       if (clock - b.plugin.born < CONFIG.dropGrace) continue;
       var top = b.position.y - b.circleRadius;
       if (top < minTop) minTop = top;
+      // 방금 떨어뜨린 턴이나 합쳐져서 커진/밀린 턴에는 탈락선 유예 → 다음 턴에도 걸려 있을 때만 종료
+      if ((b.plugin.safeTurn || 0) >= state.turn) continue;
       if (top < dangerY) over = true;
     }
     if (over) state.dangerMs += dt;
