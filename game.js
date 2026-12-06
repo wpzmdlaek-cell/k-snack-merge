@@ -25,7 +25,7 @@
   };
 
   // 처음 떨어뜨리는 간식 후보(작은 간식 위주)
-  var DROP_POOL = [0, 0, 0, 1, 1, 1, 2, 2, 3, 4];
+  var DROP_POOL = [0, 0, 1, 1, 1, 2, 2, 2, 3, 4];
 
   /* =======================================================================
    *  DOM
@@ -220,7 +220,7 @@
     canvas.style.height = H + 'px';
 
     scale = Math.max(0.72, Math.min(1.3, W / CONFIG.refWidth));
-    dangerY = Math.round(Math.max(78, Math.min(118, H * 0.152)));
+    dangerY = Math.round(Math.max(82, Math.min(126, H * 0.165)));
     dropY = Math.round(dangerY * 0.52);
 
     buildWalls();
@@ -460,7 +460,7 @@
     var px = Math.min(Math.max(x, CONFIG.pad + r + 1), W - CONFIG.pad - r - 1);
 
     var b = Bodies.circle(px, dropY, r, {
-      restitution: 0.16,
+      restitution: 0.20,
       friction: 0.38,
       frictionStatic: 0.7,
       frictionAir: 0.004,
@@ -553,7 +553,7 @@
     var ny = Math.min(y, H - CONFIG.pad - r);
 
     var nb = Bodies.circle(nx, ny, r, {
-      restitution: 0.18,
+      restitution: 0.22,
       friction: 0.38,
       frictionStatic: 0.7,
       frictionAir: 0.004,
