@@ -498,7 +498,6 @@
       if (a.plugin.merged || b.plugin.merged) continue;
       var ta = a.plugin.tier, tb = b.plugin.tier;
       if (ta !== tb) continue;
-      if (ta >= SNACKS.length - 1) continue;
       a.plugin.merged = true;
       b.plugin.merged = true;
       mergeQueue.push([a, b]);
@@ -526,6 +525,27 @@
     var ra = a.circleRadius, rb = b.circleRadius;
     removeBody(a);
     removeBody(b);
+
+    // 최고 단계(황금 왕통닭) 두 개가 만나면 대통합 보너스(+1,000점) 후 둘 다 사라져 공간 확보!
+    if (tier >= SNACKS.length - 1) {
+      if (state.warnedTurn > 0) state.warnedTurn = state.turn;
+      for (var k = 0; k < bodies.length; k++) {
+        Sleeping.set(bodies[k], false);
+      }
+      var bonus = 1000;
+      state.score += bonus;
+      spawnMergeBurst(x, y, '#FFAE1A', tier);
+      spawnMergeBurst(x, y, '#FF5C35', tier);
+      addFloater(x, y - 24, '🍗 야식 대통합!', '#D9381E', 24);
+      addFloater(x, y + 6, '+1,000', '#E0702B', 20);
+      toast('🎉 황금 왕통닭 대통합! +1,000점 & 자리 확보!', 2200);
+      window.SFX.bigMerge();
+      buzz([0, 30, 40, 60]);
+      shake(12, 340);
+      updateHud();
+      drawHudArt();
+      return;
+    }
 
     var nt = Math.min(SNACKS.length - 1, tier + 1);
     var r = radiusOf(nt);
