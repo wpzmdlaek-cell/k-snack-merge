@@ -73,6 +73,7 @@
     record: false,
     dangerMs: 0,
     turn: 0,
+    warnedTurn: 0,
     seen: {},
     plays: 0
   };
@@ -274,6 +275,7 @@
     particles.length = 0;
     state.dangerMs = 0;
     state.turn = 0;
+    state.warnedTurn = 0;
     document.body.classList.remove('is-danger');
   }
 
@@ -412,6 +414,7 @@
     state.maxCombo = 0;
     state.dangerMs = 0;
     state.turn = 0;
+    state.warnedTurn = 0;
     overScreen.classList.add('hidden');
     dexScreen.classList.add('hidden');
     var bs = document.getElementById('battleScreen');
@@ -539,6 +542,7 @@
       sleepThreshold: 42
     });
     nb.plugin = { tier: nt, born: clock, safeTurn: state.turn, merged: false, pop: 1 };
+    if (state.warnedTurn > 0) state.warnedTurn = state.turn; // 합쳐진 턴은 한 번 더 유예!
     World.add(engine.world, nb);
     bodies.push(nb);
     Body.setVelocity(nb, { x: (Math.random() - 0.5) * 1.6, y: -2.6 });
@@ -853,12 +857,21 @@
       if (clock - b.plugin.born < CONFIG.dropGrace) continue;
       var top = b.position.y - b.circleRadius;
       if (top < minTop) minTop = top;
-      // 방금 떨어뜨린 턴이나 합쳐져서 커진/밀린 턴에는 탈락선 유예 → 다음 턴에도 걸려 있을 때만 종료
-      if ((b.plugin.safeTurn || 0) >= state.turn) continue;
       if (top < dangerY) over = true;
     }
-    if (over) state.dangerMs += dt;
-    else state.dangerMs = Math.max(0, state.dangerMs - dt * 1.8);
+    if (over) {
+      if (state.warnedTurn === 0) state.warnedTurn = state.turn;
+      if (state.turn > state.warnedTurn) {
+        // 다음 턴으로 넘어온 뒤에도 여전히 넘고 있을 때만 종료 카운트!
+        state.dangerMs += dt;
+      } else {
+        // 현재 턴에서는 경고 표시만 하고 절대 종료하지 않음
+        state.dangerMs = Math.min(500, state.dangerMs + dt);
+      }
+    } else {
+      state.warnedTurn = 0;
+      state.dangerMs = Math.max(0, state.dangerMs - dt * 1.8);
+    }
 
     document.body.classList.toggle('is-danger', state.dangerMs > 260);
     if (state.dangerMs > CONFIG.dangerHold) endGame();
