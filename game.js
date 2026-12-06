@@ -860,7 +860,10 @@
       if (top < dangerY) over = true;
     }
     if (over) {
-      if (state.warnedTurn === 0) state.warnedTurn = state.turn;
+      if (state.warnedTurn === 0) {
+        state.warnedTurn = state.turn;
+        toast('⚠️ 위험선에 닿았어요! 다음 턴까지 안 내려가면 영업 종료!', 2200);
+      }
       if (state.turn > state.warnedTurn) {
         // 다음 턴으로 넘어온 뒤에도 여전히 넘고 있을 때만 종료 카운트!
         state.dangerMs += dt;
